@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 
 public class TextureUpdater {
     public static void LoadTextures() {
-        JavaUnbound.LOGGER.info("[TextureUpdater] Loading main screen textures");
+        JavaUnbound.LOGGER.debug("[TextureUpdater] Loading main screen textures");
 
         try {
             PanoramaLoader.LoadPanoramaTextures();
@@ -20,12 +20,12 @@ public class TextureUpdater {
     public static void LoadTexturesAndReload() {
         Minecraft Client = Minecraft.getInstance();
 
-        JavaUnbound.LOGGER.info("[TextureUpdater] Queued textures load and reload");
+        JavaUnbound.LOGGER.debug("[TextureUpdater] Queued textures load and reload");
 
         Client.execute(() -> {
             LoadTextures();
 
-            JavaUnbound.LOGGER.info("[TextureUpdater] Reloading resource packs");
+            JavaUnbound.LOGGER.debug("[TextureUpdater] Reloading resource packs");
 
             Client.reloadResourcePacks();
         });

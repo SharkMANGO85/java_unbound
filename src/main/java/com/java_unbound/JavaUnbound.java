@@ -20,7 +20,7 @@ public class JavaUnbound implements ModInitializer {
     public static int SPLASH_MAXIMUM_CHARACTERS = 24;
     public static boolean SPLASH_VISIBLE = false;
 
-    public static float TITLE_SCALE = 2.0f;
+    public static float TITLE_SCALE = 0.8f;
     public static boolean TITLE_VISIBLE = true;
 
     @Override

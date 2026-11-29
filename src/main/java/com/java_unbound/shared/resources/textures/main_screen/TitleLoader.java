@@ -7,6 +7,6 @@ public class TitleLoader {
     public static void LoadTitleTexture() {
         boolean Result = ResourceUtilities.MapTexture("textures/gui/title/minecraft.png", "textures/ui/title.png");
 
-        JavaUnbound.LOGGER.info("[TitleLoader] Title texture mapped from bedrock pack: {}", Result);
+        JavaUnbound.LOGGER.debug("[TitleLoader] Title texture mapped from bedrock pack: {}", Result);
     }
 }

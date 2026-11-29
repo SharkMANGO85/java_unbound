@@ -28,9 +28,6 @@ public class TitleRendererMixin {
     private boolean keepLogoThroughFade;
 
     @Unique
-    private static final Identifier LOGO = Identifier.fromNamespaceAndPath("minecraft", "textures/gui/title/minecraft.png");
-
-    @Unique
     private static int CachedWidth = -1;
 
     @Unique
@@ -44,10 +41,12 @@ public class TitleRendererMixin {
         if (CachedWidth > 0) return true;
         if (SizeFailed) return false;
 
+        Identifier LOGO_IDENTIFIER = Identifier.fromNamespaceAndPath("minecraft", "textures/gui/title/minecraft.png");
+
         try {
-            var Resource = Minecraft.getInstance().getResourceManager().getResource(LOGO);
+            var Resource = Minecraft.getInstance().getResourceManager().getResource(LOGO_IDENTIFIER);
             if (Resource.isEmpty()) {
-                JavaUnbound.LOGGER.error("Logo resource not found: {}", LOGO);
+                JavaUnbound.LOGGER.error("Logo resource not found: {}", LOGO_IDENTIFIER);
 
                 SizeFailed = true;
 
@@ -77,6 +76,7 @@ public class TitleRendererMixin {
         }
     }
 
+
     @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IFI)V", at = @At("HEAD"), cancellable = true)
     private void ExtractRenderState(final GuiGraphicsExtractor Graphics, final int Width, final float Alpha, final int HeightOffset, final CallbackInfo CallbackInfo) {
         if (!JavaUnbound.TITLE_VISIBLE) {
@@ -84,26 +84,49 @@ public class TitleRendererMixin {
             return;
         }
 
-        if (!ResolveSize()) {return;}
+        String TexturePath = ResourceUtilities.GetTexturePath("textures/gui/title/minecraft.png", "textures/ui/title.png");
 
-        int TextureWidth = CachedWidth;
-        int TextureHeight = CachedHeight;
+        if (TexturePath == null) return;
+        if (!ResolveSize()) return;
 
-        float LogoScale = JavaUnbound.TITLE_SCALE;
-        float LogoHeight = 44.0f * LogoScale;
-        float LogoWidth = LogoHeight * TextureWidth / TextureHeight;
+        Identifier LogoIdentifier = Identifier.fromNamespaceAndPath("minecraft", "textures/gui/title/minecraft.png");
 
-        float MaxWidth = Width * 0.9f;
+        float TextureWidth = CachedWidth;
+        float TextureHeight = CachedHeight;
+        float AspectRatio = TextureWidth / TextureHeight;
 
-        if (LogoWidth > MaxWidth) {
-            LogoWidth = MaxWidth;
-            LogoHeight = LogoWidth * TextureHeight / TextureWidth;
+        float ScreenWidth = Width;
+        float ScreenHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
+
+        float MaxWidth = ScreenWidth * 0.85f;
+        float MaxHeight = ScreenHeight * 0.30f;
+
+        float LogoWidth = MaxWidth;
+        float LogoHeight = LogoWidth / AspectRatio;
+
+        if (LogoHeight > MaxHeight) {
+            LogoHeight = MaxHeight;
+            LogoWidth = LogoHeight * AspectRatio;
         }
 
-        int LogoX = Math.round(Width / 2.0f - LogoWidth / 2.0f);
+        float LogoScale = JavaUnbound.TITLE_SCALE;
+        LogoWidth *= LogoScale;
+        LogoHeight *= LogoScale;
+
+        float FinalMaxWidth = ScreenWidth * 0.90f;
+        float FinalMaxHeight = ScreenHeight * 0.35f;
+
+        float ClampScale = Math.min(1.0f, Math.min(FinalMaxWidth / LogoWidth, FinalMaxHeight / LogoHeight));
+
+        LogoWidth *= ClampScale;
+        LogoHeight *= ClampScale;
+
+        int LogoX = Math.round((ScreenWidth - LogoWidth) / 2.0f);
         int Color = ARGB.white(this.keepLogoThroughFade ? 1.0f : Alpha);
 
-        Graphics.blit(RenderPipelines.GUI_TEXTURED, LOGO, LogoX, HeightOffset, 0.0F, 0.0f, Math.round(LogoWidth), Math.round(LogoHeight), TextureWidth, TextureHeight, TextureWidth, TextureHeight, Color);
+        Graphics.blit(RenderPipelines.GUI_TEXTURED, LogoIdentifier, LogoX, HeightOffset, 0.0F, 0.0f, Math.round(LogoWidth), Math.round(LogoHeight), CachedWidth, CachedHeight, CachedWidth, CachedHeight, Color);
+
         CallbackInfo.cancel();
     }
+
 }

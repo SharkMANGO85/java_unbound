@@ -15,6 +15,6 @@ public class PanoramaLoader {
             }
         }
 
-        JavaUnbound.LOGGER.info("[PanoramaLoader] Mapped {}/6 panorama textures from bedrock packs", Mapped);
+        JavaUnbound.LOGGER.debug("[PanoramaLoader] Mapped {}/6 panorama textures from bedrock packs", Mapped);
     }
 }

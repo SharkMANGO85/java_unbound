@@ -51,18 +51,18 @@ public class ResourcePackOrder {
             }
         }
 
-        JavaUnbound.LOGGER.info("[ResourcePackOrder] Updated order: {} packs, {} bedrock: {}", Entries.size(), BedrockResourcepacks.size(), BedrockIds.toString().trim());
+        JavaUnbound.LOGGER.debug("[ResourcePackOrder] Updated order: {} packs, {} bedrock: {}", Entries.size(), BedrockResourcepacks.size(), BedrockIds.toString().trim());
     }
 
     public static synchronized boolean ConsumeSelectionChange(PackRepository Repository) {
         String Current = String.join(";", Repository.getSelectedIds());
 
         if (Current.equals(AppliedSelection)) {
-            JavaUnbound.LOGGER.info("[ResourcePackOrder] Selection unchanged");
+            JavaUnbound.LOGGER.debug("[ResourcePackOrder] Selection unchanged");
             return false;
         }
 
-        JavaUnbound.LOGGER.info("[ResourcePackOrder] Selection changed from [{}] to [{}]", AppliedSelection, Current);
+        JavaUnbound.LOGGER.debug("[ResourcePackOrder] Selection changed from [{}] to [{}]", AppliedSelection, Current);
         AppliedSelection = Current;
         return true;
     }

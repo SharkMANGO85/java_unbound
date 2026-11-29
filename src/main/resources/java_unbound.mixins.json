@@ -6,7 +6,7 @@
   "client": [
     "resourcepacks.PackRepositoryMixin",
     "resourcepacks.PackEntryMixin",
-    "resourcepacks.MinecraftMixin",
+    "MinecraftMixin",
     "resourcepacks.OptionsMixin",
 
     "textures.main_screen.TitleRendererMixin",

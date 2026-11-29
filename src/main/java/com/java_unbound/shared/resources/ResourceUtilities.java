@@ -21,6 +21,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -34,7 +35,7 @@ public class ResourceUtilities {
     private static final Set<String> MissingTextures = ConcurrentHashMap.newKeySet();
 
     public static void OnResourcesReloaded() {
-        JavaUnbound.LOGGER.info("[ResourceUtilities] OnResourcesReloaded");
+        JavaUnbound.LOGGER.debug("[ResourceUtilities] OnResourcesReloaded");
         ResourcePackOrder.Update();
         ResourceUpdater.UpdateResources();
     }
@@ -53,7 +54,7 @@ public class ResourceUtilities {
         }
 
         if (!GraphicsReady()) {
-            JavaUnbound.LOGGER.info("[ResourceUtilities] Graphics device not ready, skipping lookup for {}", CacheKey);
+            JavaUnbound.LOGGER.debug("[ResourceUtilities] Graphics device not ready, skipping lookup for {}", CacheKey);
             return null;
         }
 
@@ -61,7 +62,7 @@ public class ResourceUtilities {
 
         if (Record == null) {
             MissingTextures.add(CacheKey);
-            JavaUnbound.LOGGER.info("[ResourceUtilities] No texture found for {}", CacheKey);
+            JavaUnbound.LOGGER.debug("[ResourceUtilities] No texture found for {}", CacheKey);
             return null;
         }
 
@@ -76,7 +77,7 @@ public class ResourceUtilities {
         if (Result == null) {
             JavaUnbound.LOGGER.error("[ResourceUtilities] Failed to register texture for {} ({})", CacheKey, Record);
         } else if (IsFallback(Result)) {
-            JavaUnbound.LOGGER.info("[ResourceUtilities] Using fallback texture {} for {}", Result, CacheKey);
+            JavaUnbound.LOGGER.debug("[ResourceUtilities] Using fallback texture {} for {}", Result, CacheKey);
         } else {
             JavaUnbound.LOGGER.debug("[ResourceUtilities] Resolved {} -> {}", CacheKey, Result);
             ResolvedTextures.put(CacheKey, Result);
@@ -98,7 +99,7 @@ public class ResourceUtilities {
     }
 
     public static void ClearTextureCache() {
-        JavaUnbound.LOGGER.info("[ResourceUtilities] Clearing texture cache: {} resolved, {} missing, {} fallback", ResolvedTextures.size(), MissingTextures.size(), FallbackTextures.size());
+        JavaUnbound.LOGGER.debug("[ResourceUtilities] Clearing texture cache: {} resolved, {} missing, {} fallback", ResolvedTextures.size(), MissingTextures.size(), FallbackTextures.size());
         ReleaseFallbackTextures();
         ResolvedTextures.clear();
         MissingTextures.clear();
@@ -122,11 +123,11 @@ public class ResourceUtilities {
             if (Resource == null) {continue;}
 
             PackFolders.SetIdentifier(PackEntry.Definition(), MinecraftPath, Resource.toString());
-            JavaUnbound.LOGGER.info("[ResourceUtilities] Mapped {} -> {} from pack {} (definition {})", MinecraftPath, Resource, PackEntry.Id(), System.identityHashCode(PackEntry.Definition()));
+            JavaUnbound.LOGGER.debug("[ResourceUtilities] Mapped {} -> {} from pack {} (definition {})", MinecraftPath, Resource, PackEntry.Id(), System.identityHashCode(PackEntry.Definition()));
             return true;
         }
 
-        JavaUnbound.LOGGER.info("[ResourceUtilities] No bedrock pack provides {} ({} bedrock packs checked), vanilla is used", BedrockResourcePath, BedrockCount);
+        JavaUnbound.LOGGER.debug("[ResourceUtilities] No bedrock pack provides {} ({} bedrock packs checked), vanilla is used", BedrockResourcePath, BedrockCount);
         return false;
     }
 
@@ -236,6 +237,14 @@ public class ResourceUtilities {
         NativeImage Native = NativeImage.read(new ByteArrayInputStream(Bytes.toByteArray()));
 
         Minecraft.getInstance().getTextureManager().register(Id, new DynamicTexture(() -> "JavaUnbound texture " + Id, Native));
+    }
+
+    public static String GetTexturePath(String JavaResourcePath, String BedrockResourcePath) {
+        TextureResourceRecord Record = ResolveTextureResource(JavaResourcePath, BedrockResourcePath);
+
+        if (Record == null || !Record.Bedrock()) {return null;}
+
+        return Path.of(Record.ResourcePath()).toAbsolutePath().toString();
     }
 
     private static void ReleaseFallbackTextures() {

@@ -1,4 +1,4 @@
-package com.java_unbound.mixin.resourcepacks;
+package com.java_unbound.mixin;
 
 import com.java_unbound.JavaUnbound;
 import com.java_unbound.shared.resourcepack.ResourcePackOrder;

@@ -27,7 +27,7 @@ public abstract class PackRepositoryMixin {
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void JavaUnbound$AddPacks(CallbackInfo Callback) {
-        JavaUnbound.LOGGER.info("[PackRepositoryMixin] Adding Java Unbound repository source");
+        JavaUnbound.LOGGER.debug("[PackRepositoryMixin] Adding Java Unbound repository source");
 
         Set<RepositorySource> Sources = new LinkedHashSet<>(this.sources);
 
@@ -43,7 +43,7 @@ public abstract class PackRepositoryMixin {
                 }
             }
 
-            JavaUnbound.LOGGER.info("[PackRepositoryMixin] Offered {} bedrock packs to the repository", Count);
+            JavaUnbound.LOGGER.debug("[PackRepositoryMixin] Offered {} bedrock packs to the repository", Count);
         });
 
         this.sources = Sources;
@@ -53,7 +53,7 @@ public abstract class PackRepositoryMixin {
     private void JavaUnbound$AfterReload(CallbackInfo Callback) {
         PackRepository Repository = (PackRepository) (Object) this;
 
-        JavaUnbound.LOGGER.info("[PackRepositoryMixin] Repository reloaded, refreshing cached positions");
+        JavaUnbound.LOGGER.debug("[PackRepositoryMixin] Repository reloaded, refreshing cached positions");
 
         try {
             ResourcePackOrder.Update(Repository);
