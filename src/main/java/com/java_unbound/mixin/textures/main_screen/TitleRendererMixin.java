@@ -98,7 +98,7 @@ public class TitleRendererMixin {
         float ScreenWidth = Width;
         float ScreenHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
 
-        float MaxWidth = ScreenWidth * 0.85f;
+        float MaxWidth = ScreenWidth * 0.8f;
         float MaxHeight = ScreenHeight * 0.30f;
 
         float LogoWidth = MaxWidth;

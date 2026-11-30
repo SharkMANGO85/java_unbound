@@ -1,13 +1,17 @@
 package com.java_unbound.shared.resources;
 
 import com.java_unbound.JavaUnbound;
+import com.java_unbound.attachables.resolver.AttachableResolver;
 import com.java_unbound.fallback.FallbackUtilities;
 import com.java_unbound.mods.yacl.ResourcePackSettingsUtilities;
 import com.java_unbound.shared.converters.TgaConverter;
 import com.java_unbound.shared.definitions.resource_pack.ResourcePackDefinition;
+import com.java_unbound.shared.loader.geomtries.GeometryLoader;
+import com.java_unbound.shared.loader.render_controllers.RenderControllerLoader;
 import com.java_unbound.shared.loader.resourcepacks.ResourcePackLoader;
 import com.java_unbound.shared.resourcepack.PackFolders;
 import com.java_unbound.shared.resourcepack.ResourcePackOrder;
+import com.java_unbound.shared.utilities.JsonUtilities;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
@@ -36,8 +40,12 @@ public class ResourceUtilities {
 
     public static void OnResourcesReloaded() {
         JavaUnbound.LOGGER.debug("[ResourceUtilities] OnResourcesReloaded");
+        JsonUtilities.ClearCache();
         ResourcePackOrder.Update();
         ResourceUpdater.UpdateResources();
+        GeometryLoader.LoadGeometries();
+        RenderControllerLoader.LoadRenderControllers();
+        AttachableResolver.LoadAttachables();
     }
 
     public static Identifier GetTextureIdentifier(String JavaResourcePath, String BedrockResourcePath) {

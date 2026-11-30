@@ -1,0 +1,3 @@
+models/entity/ — custom entity geometry.
+models/blocks/ — custom block geometry.
+models/mobs.json — a collection of predefined/shared geometry definitions.

@@ -31,22 +31,22 @@ public class FallbackUtilities {
     public static BufferedImage GetFallbackImage(String ResourcePath) {
         byte[] Data = GetFallbackBytes(ResourcePath);
 
-        if (Data == null && ResourcePath.toLowerCase().endsWith(".png")) {
-            Data = GetFallbackBytes(ResourcePath.substring(0, ResourcePath.length() - 4) + ".tga");
+        if (Data == null) {
+            String Lower = ResourcePath.toLowerCase();
+
+            if (Lower.endsWith(".png")) {
+                Data = GetFallbackBytes(ResourcePath.substring(0, ResourcePath.length() - 4) + ".tga");
+            } else if (Lower.endsWith(".tga")) {
+                Data = GetFallbackBytes(ResourcePath.substring(0, ResourcePath.length() - 4) + ".png");
+            }
         }
 
-        if (Data == null) {
-            return null;
-        }
+        if (Data == null) return null;
 
         try {
             BufferedImage Image = ImageIO.read(new ByteArrayInputStream(Data));
 
-            if (Image != null) {
-                return Image;
-            }
-
-            return TgaConverter.DecodeTga(Data);
+            return Image != null ? Image : TgaConverter.DecodeTga(Data);
         } catch (Exception Exception) {
             return null;
         }

@@ -224,14 +224,22 @@ public class ResourcePackOrder {
         return Result;
     }
 
-    public static List<PackEntry> GetMyResourcepacks() {
+    public static List<PackEntry> GetBedrockResourcepacks() {
         List<PackEntry> Result = new ArrayList<>();
 
         for (PackEntry Entry : GetResourcepacks()) {
-            if (Entry.IsBedrock()) Result.add(Entry);
+            if (Entry.IsBedrock()) {
+                Result.add(Entry);
+            }
         }
 
         return Result;
+    }
+
+    public static PackRepository GetPackRepository() {
+        Minecraft Client = Minecraft.getInstance();
+
+        return Client.getResourcePackRepository();
     }
 
     public static List<ResourcePackDefinition> GetLoadedOrder(PackRepository Repository) {

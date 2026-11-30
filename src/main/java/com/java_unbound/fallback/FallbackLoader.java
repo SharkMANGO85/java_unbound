@@ -4,9 +4,12 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.java_unbound.JavaUnbound;
+import com.java_unbound.shared.converters.TgaConverter;
 import com.java_unbound.shared.definitions.textures.TextureDefinition;
 import net.fabricmc.loader.api.FabricLoader;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -134,39 +137,41 @@ public class FallbackLoader {
         TextureDefinition Cached = TextureCache.get(Key);
         if (Cached != null) return Cached;
 
-        String AbsolutePath;
-
         Path Source = TextureSources.get(Key);
 
-        if (Source != null) {
-            Path Target = GetCacheFolder().resolve(Key + ".png");
+        if (Source == null) {
+            Source = RemoteFallbackSource.GetFile(Key + ".png");
 
-            try {
-                Files.createDirectories(Target.getParent());
+            if (Source == null) {
+                Source = RemoteFallbackSource.GetFile(Key + ".tga");
+            }
+        }
 
-                try (InputStream Stream = Files.newInputStream(Source)) {
-                    Files.copy(Stream, Target, StandardCopyOption.REPLACE_EXISTING);
+        if (Source == null) return null;
+
+        Path Target = GetCacheFolder().resolve(Key + ".png");
+
+        try {
+            Files.createDirectories(Target.getParent());
+
+            if (Source.getFileName().toString().toLowerCase().endsWith(".tga")) {
+                BufferedImage Image = TgaConverter.DecodeTga(Files.readAllBytes(Source));
+
+                if (!ImageIO.write(Image, "png", Target.toFile())) {
+                    throw new IOException("No PNG writer available");
                 }
-            } catch (IOException Exception) {
-                JavaUnbound.LOGGER.error("Failed to extract fallback texture: {}", Key, Exception);
-                return null;
+            } else {
+                Files.copy(Source, Target, StandardCopyOption.REPLACE_EXISTING);
             }
-
-            AbsolutePath = Target.toAbsolutePath().toString();
-        } else {
-            Path Remote = RemoteFallbackSource.GetFile(Key + ".png");
-
-            if (Remote == null) {
-                return null;
-            }
-
-            AbsolutePath = Remote.toAbsolutePath().toString();
+        } catch (Exception Exception) {
+            JavaUnbound.LOGGER.error("Failed to extract fallback texture: {}", Key, Exception);
+            return null;
         }
 
         TextureDefinition Definition = new TextureDefinition();
 
         Definition.TexturePath = Key;
-        Definition.AbsolutePath = AbsolutePath;
+        Definition.AbsolutePath = Target.toAbsolutePath().toString();
 
         TextureDefinition Previous = TextureCache.putIfAbsent(Key, Definition);
 
@@ -458,11 +463,21 @@ public class FallbackLoader {
 
         try (Stream<Path> Paths = Files.walk(TexturesRoot)) {
             Paths.filter(Files::isRegularFile)
-                    .filter(Path -> Path.getFileName().toString().toLowerCase().endsWith(".png"))
+                    .filter(Path -> {
+                        String Name = Path.getFileName().toString().toLowerCase();
+                        return Name.endsWith(".png") || Name.endsWith(".tga");
+                    })
                     .forEach(Path -> {
                         String Relative = TexturesRoot.relativize(Path).toString().replace('\\', '/');
+                        String Name = Path.getFileName().toString().toLowerCase();
 
-                        TextureSources.putIfAbsent(NormalizeTexturePath("textures/" + Relative), Path);
+                        String Key = NormalizeTexturePath("textures/" + Relative);
+
+                        if (Name.endsWith(".png")) {
+                            TextureSources.put(Key, Path);
+                        } else {
+                            TextureSources.putIfAbsent(Key, Path);
+                        }
                     });
         } catch (IOException Exception) {
             JavaUnbound.LOGGER.error("Failed to scan fallback textures", Exception);
@@ -474,8 +489,10 @@ public class FallbackLoader {
 
         while (Normalized.startsWith("/")) Normalized = Normalized.substring(1);
 
-        if (Normalized.toLowerCase().endsWith(".png")) {
-            Normalized = Normalized.substring(0, Normalized.length() - 4);
+        String Lower = Normalized.toLowerCase();
+
+        if (Lower.endsWith(".png") || Lower.endsWith(".tga")) {
+            Normalized = Normalized.substring(0, Normalized.lastIndexOf('.'));
         }
 
         return Normalized;
