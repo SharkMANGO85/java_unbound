@@ -87,7 +87,7 @@ public class RenderControllerLoader {
                 continue;
             }
 
-            LoadedRenderControllers.put(RenderControllerIdentifier, RenderControllerDefinition);
+            LoadedRenderControllers.putIfAbsent(RenderControllerIdentifier, RenderControllerDefinition);
         }
     }
 

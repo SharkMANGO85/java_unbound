@@ -30,10 +30,11 @@ public class JavaUnboundClient implements ClientModInitializer {
         TgaConverter.ConvertAll(PackFolders.GetResourcePacksFolder());
         ResourcePackLoader.Refresh();
         ResourcePackSettingsManager.LoadSettings();
-        GeometryLoader.LoadGeometries();
-        RenderControllerLoader.LoadRenderControllers();
 
         ClientLifecycleEvents.CLIENT_STARTED.register(Client -> {
+            GeometryLoader.LoadGeometries();
+            RenderControllerLoader.LoadRenderControllers();
+
             AttachableResolver.LoadAttachables();
         });
 

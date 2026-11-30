@@ -113,6 +113,7 @@ public class AttachableResolver {
 
         Definition.Textures = AttachableTextureResolver.GetResolvedTextures(AttachablePath);
         Definition.Geometries = AttachableGeometryResolver.GetResolvedGeometries(AttachablePath);
+        Definition.RenderControllers = AttachableRenderControllerResolver.GetResolvedRenderControllers(AttachablePath);
 
         return Definition;
     }
