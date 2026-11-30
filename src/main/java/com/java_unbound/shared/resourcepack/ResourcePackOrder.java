@@ -1,8 +1,8 @@
 package com.java_unbound.shared.resourcepack;
 
 import com.java_unbound.JavaUnbound;
-import com.java_unbound.shared.definitions.manifest.ManifestDefinition;
-import com.java_unbound.shared.definitions.resource_pack.ResourcePackDefinition;
+import com.java_unbound.shared.definitions.resourcepack.manifest.ManifestDefinition;
+import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 import com.java_unbound.shared.loader.resourcepacks.PackLoader;
 import com.java_unbound.shared.loader.resourcepacks.ResourcePackLoader;
 import net.fabricmc.loader.api.FabricLoader;

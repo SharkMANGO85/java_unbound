@@ -4,13 +4,11 @@ package com.java_unbound.mods.yacl.types;
 import com.java_unbound.mods.yacl.ResourcePackSettingsManager;
 import com.java_unbound.mods.yacl.controllers.TexturedToggleController;
 import com.java_unbound.mods.yacl.resource_pack.ResourcePackScreen;
-import com.java_unbound.shared.definitions.manifest.ManifestSettingsDefinition;
-import com.java_unbound.shared.definitions.resource_pack.ResourcePackDefinition;
-import com.java_unbound.shared.resources.ResourceUtilities;
+import com.java_unbound.shared.definitions.resourcepack.manifest.ManifestSettingsDefinition;
+import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.api.OptionDescription;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 
 public class Toggle {
     public static void AddonCreateToggleButton(ResourcePackDefinition PackDefinition, ManifestSettingsDefinition SettingsDefinition) {

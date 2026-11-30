@@ -11,6 +11,14 @@ public class UIResourceUpdater {
 
     public static Identifier SETTINGS_ICON;
 
+    public static Identifier BUTTON_LIGHT;
+    public static Identifier BUTTON_LIGHT_HOVERED;
+    public static Identifier BUTTON_LIGHT_PRESSED;
+
+    public static Identifier BUTTON_DARK;
+    public static Identifier BUTTON_DARK_HOVERED;
+    public static Identifier BUTTON_DARK_PRESSED;
+
     public static Identifier PANORAMA_0;
     public static Identifier PANORAMA_1;
     public static Identifier PANORAMA_2;
@@ -25,6 +33,14 @@ public class UIResourceUpdater {
         TOGGLE_DISABLED_HOVERED = GetTexture("toggle_off_hover");
 
         SETTINGS_ICON = GetTexture("icon_setting");
+
+        BUTTON_LIGHT = GetTexture("button_borderless_light");
+        BUTTON_LIGHT_HOVERED = GetTexture("button_borderless_lighthover");
+        BUTTON_LIGHT_PRESSED = GetTexture("button_borderless_lightpressed");
+
+        BUTTON_DARK = GetTexture("button_borderless_dark");
+        BUTTON_DARK_HOVERED = GetTexture("button_borderless_darkhover");
+        BUTTON_DARK_PRESSED = GetTexture("button_borderless_darkpressed");
 
         PANORAMA_0 = GetTexture("panorama_0");
         PANORAMA_1 = GetTexture("panorama_1");

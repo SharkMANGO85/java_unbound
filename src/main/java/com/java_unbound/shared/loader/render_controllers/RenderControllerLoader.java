@@ -1,11 +1,10 @@
 
 package com.java_unbound.shared.loader.render_controllers;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.java_unbound.JavaUnbound;
-import com.java_unbound.shared.definitions.resource_pack.ResourcePackDefinition;
+import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 import com.java_unbound.shared.resourcepack.ResourcePackOrder;
 import com.java_unbound.shared.utilities.JsonUtilities;
 import com.java_unbound.shared.utilities.RenderControllerUtilities;
@@ -83,7 +82,7 @@ public class RenderControllerLoader {
             JsonObject RenderControllerDefinition = RenderControllerElement.getAsJsonObject();
 
             if (LoadedRenderControllers.containsKey(RenderControllerIdentifier)) {
-                JavaUnbound.LOGGER.error("Duplicate render_controller identifier for Identifier {}", RenderControllerIdentifier);
+                JavaUnbound.LOGGER.debug("Duplicate render_controller identifier for Identifier {}", RenderControllerIdentifier);
                 continue;
             }
 

@@ -4,9 +4,8 @@ package com.java_unbound.shared.loader.geomtries;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonNull;
 import com.java_unbound.JavaUnbound;
-import com.java_unbound.shared.definitions.resource_pack.ResourcePackDefinition;
+import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 import com.java_unbound.shared.resourcepack.ResourcePackOrder;
 import com.java_unbound.shared.utilities.GeometryUtilities;
 import com.java_unbound.shared.utilities.JsonUtilities;
@@ -95,7 +94,7 @@ public class GeometryLoader {
             String GeometryIdentifier = IdentifierElement.getAsString();
 
             if (LoadedGeometries.containsKey(GeometryIdentifier)) {
-                JavaUnbound.LOGGER.error("Duplicate geometry identifier for Identifier {}", GeometryIdentifier);
+                JavaUnbound.LOGGER.debug("Duplicate geometry identifier for Identifier {}", GeometryIdentifier);
             }
 
             LoadedGeometries.putIfAbsent(GeometryIdentifier, GeometryObject);

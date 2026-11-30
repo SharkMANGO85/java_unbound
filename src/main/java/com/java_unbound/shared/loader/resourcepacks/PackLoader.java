@@ -1,7 +1,7 @@
 package com.java_unbound.shared.loader.resourcepacks;
 
 import com.java_unbound.JavaUnbound;
-import com.java_unbound.shared.definitions.resource_pack.ResourcePackDefinition;
+import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 import com.java_unbound.shared.resourcepack.FolderResources;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackLocationInfo;

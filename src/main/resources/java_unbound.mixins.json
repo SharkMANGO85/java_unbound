@@ -4,9 +4,10 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [],
   "client": [
+    "MinecraftMixin",
+
     "resourcepacks.PackRepositoryMixin",
     "resourcepacks.PackEntryMixin",
-    "MinecraftMixin",
     "resourcepacks.OptionsMixin",
 
     "textures.main_screen.TitleRendererMixin",

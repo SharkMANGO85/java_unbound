@@ -1,10 +1,9 @@
-package com.java_unbound.shared.definitions.resource_pack;
+package com.java_unbound.shared.definitions.resourcepack;
 
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.java_unbound.JavaUnbound;
-import com.java_unbound.shared.definitions.language.LanguageResourceDefinition;
-import com.java_unbound.shared.definitions.manifest.ManifestDefinition;
+import com.java_unbound.shared.definitions.resourcepack.language.LanguageResourceDefinition;
+import com.java_unbound.shared.definitions.resourcepack.manifest.ManifestDefinition;
 import com.java_unbound.shared.loader.resourcepacks.LanguageLoader;
 import com.java_unbound.shared.loader.resourcepacks.ManifestLoader;
 import com.java_unbound.shared.resourcepack.ResourceMapper;

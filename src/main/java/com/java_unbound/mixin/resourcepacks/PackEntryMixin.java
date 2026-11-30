@@ -1,9 +1,8 @@
 package com.java_unbound.mixin.resourcepacks;
 
 import com.java_unbound.mods.yacl.resource_pack.ResourcePackScreen;
-import com.java_unbound.shared.definitions.resource_pack.ResourcePackDefinition;
+import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 import com.java_unbound.shared.loader.resourcepacks.ResourcePackLoader;
-import com.java_unbound.shared.resources.ResourceUtilities;
 import com.java_unbound.shared.resources.types.UIResourceUpdater;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

@@ -3,9 +3,9 @@ package com.java_unbound.mods.yacl.types;
 
 import com.java_unbound.mods.yacl.ResourcePackSettingsManager;
 import com.java_unbound.mods.yacl.resource_pack.ResourcePackScreen;
-import com.java_unbound.shared.definitions.manifest.ManifestSettingsDefinition;
-import com.java_unbound.shared.definitions.manifest.ManifestSettingsOptionDefinition;
-import com.java_unbound.shared.definitions.resource_pack.ResourcePackDefinition;
+import com.java_unbound.shared.definitions.resourcepack.manifest.ManifestSettingsDefinition;
+import com.java_unbound.shared.definitions.resourcepack.manifest.ManifestSettingsOptionDefinition;
+import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.api.OptionDescription;
 import dev.isxander.yacl3.api.controller.DropdownStringControllerBuilder;

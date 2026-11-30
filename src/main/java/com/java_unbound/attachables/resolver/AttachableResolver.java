@@ -2,8 +2,9 @@ package com.java_unbound.attachables.resolver;
 
 import com.google.gson.JsonObject;
 import com.java_unbound.JavaUnbound;
+import com.java_unbound.attachables.utilities.AttachableResolverUtilities;
 import com.java_unbound.shared.definitions.attachables.AttachableDefinition;
-import com.java_unbound.shared.definitions.resource_pack.ResourcePackDefinition;
+import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 import com.java_unbound.shared.resourcepack.ResourcePackOrder;
 import com.java_unbound.shared.utilities.JsonUtilities;
 import net.minecraft.server.packs.repository.PackRepository;

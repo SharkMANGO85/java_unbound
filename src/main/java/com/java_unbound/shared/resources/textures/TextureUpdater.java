@@ -1,3 +1,4 @@
+
 package com.java_unbound.shared.resources.textures;
 
 import com.java_unbound.JavaUnbound;
@@ -12,6 +13,7 @@ public class TextureUpdater {
         try {
             PanoramaLoader.LoadPanoramaTextures();
             TitleLoader.LoadTitleTexture();
+            ButtonTextureLoader.LoadButtonTextures();
         } catch (Exception Exception) {
             JavaUnbound.LOGGER.error("[TextureUpdater] Failed to load textures", Exception);
         }
@@ -26,7 +28,6 @@ public class TextureUpdater {
             LoadTextures();
 
             JavaUnbound.LOGGER.debug("[TextureUpdater] Reloading resource packs");
-
             Client.reloadResourcePacks();
         });
     }

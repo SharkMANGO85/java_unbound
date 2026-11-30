@@ -4,15 +4,13 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.java_unbound.JavaUnbound;
-import com.java_unbound.shared.definitions.language.LanguageDefinition;
-import com.java_unbound.shared.definitions.language.LanguageResourceDefinition;
-import com.java_unbound.shared.definitions.manifest.ManifestDefinition;
-import com.java_unbound.shared.definitions.resource_pack.ResourcePackDefinition;
+import com.java_unbound.shared.definitions.resourcepack.language.LanguageDefinition;
+import com.java_unbound.shared.definitions.resourcepack.language.LanguageResourceDefinition;
+import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Map;
 
 public class LanguageLoader {
     public static LanguageResourceDefinition GetLanguageResourceDefinition(Path TextsFolderPath, ResourcePackDefinition PackDefinition) {

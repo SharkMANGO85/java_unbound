@@ -5,7 +5,7 @@ import com.java_unbound.attachables.resolver.AttachableResolver;
 import com.java_unbound.fallback.FallbackUtilities;
 import com.java_unbound.mods.yacl.ResourcePackSettingsUtilities;
 import com.java_unbound.shared.converters.TgaConverter;
-import com.java_unbound.shared.definitions.resource_pack.ResourcePackDefinition;
+import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 import com.java_unbound.shared.loader.geomtries.GeometryLoader;
 import com.java_unbound.shared.loader.render_controllers.RenderControllerLoader;
 import com.java_unbound.shared.loader.resourcepacks.ResourcePackLoader;
@@ -25,7 +25,6 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -40,6 +39,7 @@ public class ResourceUtilities {
 
     public static void OnResourcesReloaded() {
         JavaUnbound.LOGGER.debug("[ResourceUtilities] OnResourcesReloaded");
+        ClearTextureCache();
         JsonUtilities.ClearCache();
         ResourcePackOrder.Update();
         ResourceUpdater.UpdateResources();

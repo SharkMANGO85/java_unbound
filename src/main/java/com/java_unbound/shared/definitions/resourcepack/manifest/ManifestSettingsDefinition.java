@@ -1,4 +1,4 @@
-package com.java_unbound.shared.definitions.manifest;
+package com.java_unbound.shared.definitions.resourcepack.manifest;
 
 import java.util.List;
 

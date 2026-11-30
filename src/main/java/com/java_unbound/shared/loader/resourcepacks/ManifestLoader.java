@@ -5,8 +5,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.java_unbound.JavaUnbound;
-import com.java_unbound.shared.definitions.manifest.*;
-import com.java_unbound.shared.definitions.resource_pack.ResourcePackDefinition;
+import com.java_unbound.shared.definitions.resourcepack.manifest.*;
+import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

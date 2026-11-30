@@ -5,8 +5,8 @@ import com.java_unbound.mods.yacl.types.Dropdown;
 import com.java_unbound.mods.yacl.types.Scrollbar;
 import com.java_unbound.mods.yacl.types.TextLabel;
 import com.java_unbound.mods.yacl.types.Toggle;
-import com.java_unbound.shared.definitions.manifest.ManifestSettingsDefinition;
-import com.java_unbound.shared.definitions.resource_pack.ResourcePackDefinition;
+import com.java_unbound.shared.definitions.resourcepack.manifest.ManifestSettingsDefinition;
+import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 
 import java.util.ArrayList;
 import java.util.HashMap;

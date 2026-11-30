@@ -3,7 +3,7 @@ package com.java_unbound.mods.yacl;
 
 import com.google.gson.JsonObject;
 import com.java_unbound.JavaUnbound;
-import com.java_unbound.shared.definitions.resource_pack.ResourcePackDefinition;
+import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 import com.java_unbound.shared.loader.resourcepacks.ResourcePackLoader;
 
 public class ResourcePackSettingsUtilities {

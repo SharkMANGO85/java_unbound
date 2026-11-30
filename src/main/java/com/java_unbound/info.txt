@@ -29,3 +29,22 @@ toggle_off.png = toggle button for resource pack
 toggle_off_hover.png = toggle button for resource pack
 toggle_on.png = toggle button for resource pack
 toggle_on_hover.png = toggle button for resource pack
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+positon the resource packages, files correctly
+positon the mixin packages, files correctly

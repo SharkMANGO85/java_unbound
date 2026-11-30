@@ -1,18 +1,16 @@
 
 package com.java_unbound.attachables.resolver;
 
-import com.azure.json.models.JsonBoolean;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonPrimitive;
 import com.java_unbound.JavaUnbound;
 import com.java_unbound.fallback.FallbackLoader;
-import com.java_unbound.fallback.FallbackUtilities;
-import com.java_unbound.shared.definitions.attachables.render_controller.AttachableColorDefinition;
-import com.java_unbound.shared.definitions.attachables.render_controller.AttachableRenderControllerArraysDefinition;
-import com.java_unbound.shared.definitions.attachables.render_controller.AttachableRenderControllerDefinition;
-import com.java_unbound.shared.definitions.attachables.render_controller.AttachableUvAnimationDefinition;
+import com.java_unbound.shared.definitions.render_controller.ColorDefinition;
+import com.java_unbound.shared.definitions.render_controller.RenderControllerArraysDefinition;
+import com.java_unbound.shared.definitions.render_controller.RenderControllerDefinition;
+import com.java_unbound.shared.definitions.render_controller.UvAnimationDefinition;
 import com.java_unbound.shared.loader.render_controllers.RenderControllerLoader;
 import com.java_unbound.shared.utilities.JsonUtilities;
 
@@ -23,8 +21,8 @@ import java.util.List;
 import java.util.Map;
 
 public class AttachableRenderControllerResolver {
-    public static HashMap<String, AttachableRenderControllerDefinition> GetResolvedRenderControllers(Path AttachablePath) {
-        HashMap<String, AttachableRenderControllerDefinition> RenderControllers = new HashMap<>();
+    public static HashMap<String, RenderControllerDefinition> GetResolvedRenderControllers(Path AttachablePath) {
+        HashMap<String, RenderControllerDefinition> RenderControllers = new HashMap<>();
 
         String RenderControllerType = JsonUtilities.GetType("minecraft:attachable.description.render_controllers", AttachablePath);
 
@@ -83,7 +81,7 @@ public class AttachableRenderControllerResolver {
         return FallbackRenderController;
     }
 
-    private static AttachableRenderControllerDefinition GetRenderControllerDefinition(String RenderControllerIdentifier, JsonElement RenderControllerElement) {
+    private static RenderControllerDefinition GetRenderControllerDefinition(String RenderControllerIdentifier, JsonElement RenderControllerElement) {
         if (RenderControllerElement == null) {
             RenderControllerElement = GetFallbackRenderController(RenderControllerIdentifier);
 
@@ -93,7 +91,7 @@ public class AttachableRenderControllerResolver {
             }
         }
 
-        AttachableRenderControllerDefinition Definition = new AttachableRenderControllerDefinition();
+        RenderControllerDefinition Definition = new RenderControllerDefinition();
 
         Definition.Arrays = GetArrays(RenderControllerIdentifier, RenderControllerElement);
         Definition.FilterLighting = GetBoolean(RenderControllerIdentifier, RenderControllerElement, "filter_lighting");
@@ -113,7 +111,7 @@ public class AttachableRenderControllerResolver {
         return Definition;
     }
 
-    private static AttachableRenderControllerArraysDefinition GetArrays(String RenderControllerIdentifier, JsonElement RenderControllerElement) {
+    private static RenderControllerArraysDefinition GetArrays(String RenderControllerIdentifier, JsonElement RenderControllerElement) {
         JsonObject RenderControllerObject = RenderControllerElement.getAsJsonObject();
 
         if (RenderControllerObject == null) {
@@ -133,7 +131,7 @@ public class AttachableRenderControllerResolver {
             return null;
         }
 
-        AttachableRenderControllerArraysDefinition Definition = new AttachableRenderControllerArraysDefinition();
+        RenderControllerArraysDefinition Definition = new RenderControllerArraysDefinition();
 
         Definition.Geometries = GetTypeArrays(ArrayObject, "geometries");
         Definition.Textures = GetTypeArrays(ArrayObject, "textures");
@@ -204,7 +202,7 @@ public class AttachableRenderControllerResolver {
         return StringObject.getAsString();
     }
 
-    private static AttachableColorDefinition GetColor(String RenderControllerIdentifier, JsonElement RenderControllerElement, String ColorType) {
+    private static ColorDefinition GetColor(String RenderControllerIdentifier, JsonElement RenderControllerElement, String ColorType) {
         JsonObject RenderControllerObject = RenderControllerElement.getAsJsonObject();
 
         if (RenderControllerObject == null) {
@@ -215,7 +213,7 @@ public class AttachableRenderControllerResolver {
         JsonElement ColorElement = RenderControllerObject.get(ColorType);
 
         if (ColorElement == null) {
-            JavaUnbound.LOGGER.error("ColorObject is null. Identifier: {}", RenderControllerIdentifier);
+            JavaUnbound.LOGGER.debug("ColorObject is null. Identifier: {}", RenderControllerIdentifier);
             return null;
         }
 
@@ -226,17 +224,17 @@ public class AttachableRenderControllerResolver {
             return null;
         }
 
-        JsonPrimitive RedValue = ColorObject.get("r").getAsJsonPrimitive();
-        JsonPrimitive GreenValue = ColorObject.get("g").getAsJsonPrimitive();
-        JsonPrimitive BlueValue = ColorObject.get("b").getAsJsonPrimitive();
-        JsonPrimitive AlphaValue = ColorObject.get("a").getAsJsonPrimitive();
+        JsonPrimitive RedValue = ColorObject.has("r") ? ColorObject.get("r").getAsJsonPrimitive() : null;
+        JsonPrimitive GreenValue = ColorObject.has("g") ? ColorObject.get("g").getAsJsonPrimitive() : null;
+        JsonPrimitive BlueValue = ColorObject.has("b") ? ColorObject.get("b").getAsJsonPrimitive() : null;
+        JsonPrimitive AlphaValue = ColorObject.has("a") ? ColorObject.get("a").getAsJsonPrimitive() : null;
 
         if (RedValue == null) {RedValue = new JsonPrimitive(0);}
         if (GreenValue == null) {GreenValue = new JsonPrimitive(0);}
         if (BlueValue == null) {BlueValue = new JsonPrimitive(0);}
         if (AlphaValue == null) {AlphaValue = new JsonPrimitive(0);}
 
-        AttachableColorDefinition Definition = new AttachableColorDefinition();
+        ColorDefinition Definition = new ColorDefinition();
 
         Definition.Red = RedValue.getAsString();
         Definition.Green = GreenValue.getAsString();
@@ -311,8 +309,8 @@ public class AttachableRenderControllerResolver {
         return StorageList;
     }
 
-    private static AttachableUvAnimationDefinition GetUVAnimation(String RenderControllerIdentifier, JsonElement RenderControllerElement) {
-        AttachableUvAnimationDefinition UVAnimation = new AttachableUvAnimationDefinition();
+    private static UvAnimationDefinition GetUVAnimation(String RenderControllerIdentifier, JsonElement RenderControllerElement) {
+        UvAnimationDefinition UVAnimation = new UvAnimationDefinition();
 
         JsonObject RenderControllerObject = RenderControllerElement.getAsJsonObject();
 

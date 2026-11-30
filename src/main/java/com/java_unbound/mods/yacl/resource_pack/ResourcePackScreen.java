@@ -3,7 +3,7 @@ package com.java_unbound.mods.yacl.resource_pack;
 
 import com.java_unbound.JavaUnbound;
 import com.java_unbound.mods.yacl.ResourcePackSettingsManager;
-import com.java_unbound.shared.definitions.resource_pack.ResourcePackDefinition;
+import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 import com.java_unbound.shared.loader.resourcepacks.ResourcePackLoader;
 import dev.isxander.yacl3.api.ConfigCategory;
 import dev.isxander.yacl3.api.YetAnotherConfigLib;

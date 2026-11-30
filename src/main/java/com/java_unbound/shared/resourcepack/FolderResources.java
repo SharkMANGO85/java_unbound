@@ -3,7 +3,7 @@ package com.java_unbound.shared.resourcepack;
 import com.java_unbound.JavaUnbound;
 //import com.java_unbound.fallback.FallbackUtilities;
 import com.java_unbound.fallback.FallbackUtilities;
-import com.java_unbound.shared.definitions.resource_pack.ResourcePackDefinition;
+import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 //import com.java_unbound.shared.loaders.main_screen.SplashLoader;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;

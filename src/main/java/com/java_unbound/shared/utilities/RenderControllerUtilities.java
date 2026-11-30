@@ -2,7 +2,7 @@ package com.java_unbound.shared.utilities;
 
 import com.java_unbound.JavaUnbound;
 import com.java_unbound.mods.yacl.ResourcePackSettingsUtilities;
-import com.java_unbound.shared.definitions.resource_pack.ResourcePackDefinition;
+import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 
 import java.nio.file.Path;
 

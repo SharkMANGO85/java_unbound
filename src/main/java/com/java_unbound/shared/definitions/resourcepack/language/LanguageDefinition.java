@@ -1,4 +1,4 @@
-package com.java_unbound.shared.definitions.language;
+package com.java_unbound.shared.definitions.resourcepack.language;
 
 import java.util.HashMap;
 import java.util.Map;
