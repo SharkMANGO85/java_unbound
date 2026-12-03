@@ -1,8 +1,7 @@
 package com.java_unbound.mixin.textures.main_screen;
 
 import com.java_unbound.JavaUnbound;
-import com.java_unbound.shared.resources.ResourceUtilities;
-import com.java_unbound.shared.resources.textures.main_screen.TitleLoader;
+import com.java_unbound.shared.loader.assets.AssetUtilities;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.LogoRenderer;
@@ -84,7 +83,7 @@ public class TitleRendererMixin {
             return;
         }
 
-        String TexturePath = ResourceUtilities.GetTexturePath("textures/gui/title/minecraft.png", "textures/ui/title.png");
+        String TexturePath = AssetUtilities.GetTexturePath("textures/gui/title/minecraft.png", "textures/ui/title.png");
 
         if (TexturePath == null) return;
         if (!ResolveSize()) return;

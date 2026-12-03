@@ -15,46 +15,6 @@ public class ResourcePackSettingsManager {
     private static final Gson Gson = new GsonBuilder().setPrettyPrinting().create();
     public static final JsonObject Settings = new JsonObject();
 
-    private static Path GetSettingsFile() {
-        return PackFolders.GetSavesFolder().resolve("settings.json");
-    }
-
-    private static JsonObject GetResourcePacks() {
-        if (!Settings.has("resourcepacks") || !Settings.get("resourcepacks").isJsonObject()) {
-            Settings.add("resourcepacks", new JsonObject());
-        }
-
-        return Settings.getAsJsonObject("resourcepacks");
-    }
-
-    public static JsonObject GetPackSettings(String PackId) {
-        JsonObject ResourcePacks = GetResourcePacks();
-
-        if (!ResourcePacks.has(PackId) || !ResourcePacks.get(PackId).isJsonObject()) {
-            ResourcePacks.add(PackId, new JsonObject());
-        }
-
-        return ResourcePacks.getAsJsonObject(PackId);
-    }
-
-    public static void SetPackSetting(String PackId, String SettingName, boolean Value) {
-        GetPackSettings(PackId).addProperty(SettingName, Value);
-        SaveSettings();
-    }
-
-    public static void SetPackSetting(String PackId, String SettingName, String Value) {
-        GetPackSettings(PackId).addProperty(SettingName, Value);
-        SaveSettings();
-    }
-
-    public static void SetPackSetting(String PackId, String SettingName, double Value) {
-        GetPackSettings(PackId).addProperty(SettingName, Value);
-        SaveSettings();
-    }  public static double GetPackSetting(String PackId, String SettingName, double DefaultValue) {
-        JsonObject PackSettings = GetPackSettings(PackId);
-        return PackSettings.has(SettingName) ? PackSettings.get(SettingName).getAsDouble() : DefaultValue;
-    }
-
     public static void LoadSettings() {
         Path SettingsFile = GetSettingsFile();
 
@@ -87,5 +47,47 @@ public class ResourcePackSettingsManager {
         } catch (IOException Exception) {
             JavaUnbound.LOGGER.error("Failed to save settings", Exception);
         }
+    }
+
+    public static JsonObject GetPackSettings(String PackId) {
+        JsonObject ResourcePacks = GetResourcePacks();
+
+        if (!ResourcePacks.has(PackId) || !ResourcePacks.get(PackId).isJsonObject()) {
+            ResourcePacks.add(PackId, new JsonObject());
+        }
+
+        return ResourcePacks.getAsJsonObject(PackId);
+    }
+
+    public static void SetPackSetting(String PackId, String SettingName, boolean Value) {
+        GetPackSettings(PackId).addProperty(SettingName, Value);
+        SaveSettings();
+    }
+
+    public static void SetPackSetting(String PackId, String SettingName, String Value) {
+        GetPackSettings(PackId).addProperty(SettingName, Value);
+        SaveSettings();
+    }
+
+    public static void SetPackSetting(String PackId, String SettingName, double Value) {
+        GetPackSettings(PackId).addProperty(SettingName, Value);
+        SaveSettings();
+    }
+
+    public static double GetPackSetting(String PackId, String SettingName, double DefaultValue) {
+        JsonObject PackSettings = GetPackSettings(PackId);
+        return PackSettings.has(SettingName) ? PackSettings.get(SettingName).getAsDouble() : DefaultValue;
+    }
+
+    private static Path GetSettingsFile() {
+        return PackFolders.GetSavesFolder().resolve("settings.json");
+    }
+
+    private static JsonObject GetResourcePacks() {
+        if (!Settings.has("resourcepacks") || !Settings.get("resourcepacks").isJsonObject()) {
+            Settings.add("resourcepacks", new JsonObject());
+        }
+
+        return Settings.getAsJsonObject("resourcepacks");
     }
 }

@@ -8,12 +8,13 @@ import com.java_unbound.shared.loader.geomtries.GeometryLoader;
 import com.java_unbound.shared.loader.render_controllers.RenderControllerLoader;
 import com.java_unbound.shared.loader.resourcepacks.ResourcePackLoader;
 import com.java_unbound.shared.resourcepack.PackFolders;
-import com.java_unbound.shared.resources.ResourceUpdater;
-import com.java_unbound.shared.resources.ResourceUtilities;
-import com.java_unbound.shared.resources.textures.TextureUpdater;
+import com.java_unbound.shared.loader.assets.AssetLoader;
+import com.java_unbound.shared.loader.assets.AssetUtilities;
+import com.java_unbound.shared.loader.assets.textures.TextureLoader;
+import com.java_unbound.shared.systems.cache.CacheSaver;
+import com.java_unbound.shared.systems.cache.CacheStorage;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
-import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
@@ -23,22 +24,24 @@ public class JavaUnboundClient implements ClientModInitializer {
     public void onInitializeClient() {
         JavaUnbound.LOGGER.error("=========================JAVA UNBOUNDED CLIENT==============================");
 
-        ResourceUtilities.ClearTextureCache();
-        ResourceUpdater.UpdateResources();
-        TextureUpdater.LoadTextures();
+        AssetUtilities.ClearTextureCache();
+        AssetLoader.UpdateAssets();
+        TextureLoader.LoadTextures();
 
         TgaConverter.ConvertAll(PackFolders.GetResourcePacksFolder());
         ResourcePackLoader.Refresh();
         ResourcePackSettingsManager.LoadSettings();
 
-        ClientLifecycleEvents.CLIENT_STARTED.register(Client -> {
-            GeometryLoader.LoadGeometries();
-            RenderControllerLoader.LoadRenderControllers();
+        GeometryLoader.LoadGeometries();
+        RenderControllerLoader.LoadRenderControllers();
 
-            AttachableResolver.LoadAttachables();
+        CacheSaver.LoadCache();
+
+        ClientLifecycleEvents.CLIENT_STARTED.register(Client -> {
+
         });
 
-        ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(Identifier.fromNamespaceAndPath("java_unbound", "pack_order"), (ResourceManagerReloadListener) Manager -> ResourceUtilities.OnResourcesReloaded());
+        net.fabricmc.fabric.api.resource.v1.ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(Identifier.fromNamespaceAndPath("java_unbound", "pack_order"), (ResourceManagerReloadListener) Manager -> AssetUtilities.OnAssetsReloaded());
 
         JavaUnbound.LOGGER.error("=========================JAVA UNBOUNDED CLIENT==============================");
     }

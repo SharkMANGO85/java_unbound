@@ -1,7 +1,6 @@
 package com.java_unbound.mods.yacl.controllers;
 
-import com.java_unbound.shared.resources.ResourceUpdater;
-import com.java_unbound.shared.resources.types.UIResourceUpdater;
+import com.java_unbound.shared.loader.assets.types.UIAssetUpdater;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.isxander.yacl3.api.utils.Dimension;
 import dev.isxander.yacl3.gui.YACLScreen;
@@ -23,7 +22,7 @@ public class Element extends ControllerWidget<TexturedToggleController> {
     }
 
     private int GetIconWidth() {
-        Identifier Texture = UIResourceUpdater.TOGGLE_ENABLED;
+        Identifier Texture = UIAssetUpdater.TOGGLE_ENABLED;
 
         var TextureInfo = Minecraft.getInstance().getTextureManager().getTexture(Texture);
 
@@ -38,10 +37,10 @@ public class Element extends ControllerWidget<TexturedToggleController> {
         boolean Hovered = isAvailable() && (isMouseOver(MouseX, MouseY) || focused);
 
         if (Enabled) {
-            return Hovered ? UIResourceUpdater.TOGGLE_ENABLED_HOVERED : UIResourceUpdater.TOGGLE_ENABLED;
+            return Hovered ? UIAssetUpdater.TOGGLE_ENABLED_HOVERED : UIAssetUpdater.TOGGLE_ENABLED;
         }
 
-        return Hovered ? UIResourceUpdater.TOGGLE_DISABLED_HOVERED : UIResourceUpdater.TOGGLE_DISABLED;
+        return Hovered ? UIAssetUpdater.TOGGLE_DISABLED_HOVERED : UIAssetUpdater.TOGGLE_DISABLED;
     }
 
     @Override

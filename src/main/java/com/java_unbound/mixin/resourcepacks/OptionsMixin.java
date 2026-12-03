@@ -2,8 +2,8 @@ package com.java_unbound.mixin.resourcepacks;
 
 import com.java_unbound.JavaUnbound;
 import com.java_unbound.shared.resourcepack.ResourcePackOrder;
-import com.java_unbound.shared.resources.ResourceUpdater;
-import com.java_unbound.shared.resources.textures.TextureUpdater;
+import com.java_unbound.shared.loader.assets.AssetLoader;
+import com.java_unbound.shared.loader.assets.textures.TextureLoader;
 import net.minecraft.client.Options;
 import net.minecraft.server.packs.repository.PackRepository;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,8 +24,8 @@ public abstract class OptionsMixin {
             }
 
             ResourcePackOrder.Update(Repository);
-            ResourceUpdater.UpdateResources();
-            TextureUpdater.LoadTextures();
+            AssetLoader.UpdateAssets();
+            TextureLoader.LoadTextures();
 
             JavaUnbound.LOGGER.info("[OptionsMixin] Mapping ready before the initial reload");
         } catch (Exception Exception) {

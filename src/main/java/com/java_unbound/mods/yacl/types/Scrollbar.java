@@ -6,8 +6,8 @@ import com.java_unbound.mods.yacl.controllers.SnappingSliderController;
 import com.java_unbound.mods.yacl.resource_pack.ResourcePackScreen;
 import com.java_unbound.shared.definitions.resourcepack.manifest.ManifestSubpackDefinition;
 import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
-import com.java_unbound.shared.resources.ResourceUpdater;
-import com.java_unbound.shared.resources.textures.TextureUpdater;
+import com.java_unbound.shared.loader.assets.AssetLoader;
+import com.java_unbound.shared.loader.assets.textures.TextureLoader;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.api.OptionDescription;
 import net.minecraft.network.chat.Component;
@@ -50,8 +50,8 @@ public class Scrollbar {
                     Current[0] = Value;
 
                     ResourcePackSettingsManager.SetPackSetting(PackId, "subpack", Value);
-                    ResourceUpdater.UpdateResources();
-                    TextureUpdater.LoadTexturesAndReload();
+                    AssetLoader.UpdateAssets();
+                    TextureLoader.LoadTexturesAndReload();
                 })
                 .customController(Opt -> new SnappingSliderController(Opt, 0.0, 1.0, Step))
                 .build();

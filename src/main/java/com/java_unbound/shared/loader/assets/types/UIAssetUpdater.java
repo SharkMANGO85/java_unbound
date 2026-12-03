@@ -1,9 +1,9 @@
-package com.java_unbound.shared.resources.types;
+package com.java_unbound.shared.loader.assets.types;
 
-import com.java_unbound.shared.resources.ResourceUtilities;
+import com.java_unbound.shared.loader.assets.AssetUtilities;
 import net.minecraft.resources.Identifier;
 
-public class UIResourceUpdater {
+public class UIAssetUpdater {
     public static Identifier TOGGLE_ENABLED;
     public static Identifier TOGGLE_DISABLED;
     public static Identifier TOGGLE_ENABLED_HOVERED;
@@ -11,13 +11,19 @@ public class UIResourceUpdater {
 
     public static Identifier SETTINGS_ICON;
 
+    public static Identifier BACKGROUND_PANEL;
+
+    public static Identifier BUTTON;
+    public static Identifier BUTTON_HIGHLIGHTED;
+    public static Identifier BUTTON_PRESSED;
+
+    public static Identifier BUTTON_DARK;
+    public static Identifier BUTTON_DARK_HIGHLIGHTED;
+    public static Identifier BUTTON_DARK_PRESSED;
+
     public static Identifier BUTTON_LIGHT;
     public static Identifier BUTTON_LIGHT_HOVERED;
     public static Identifier BUTTON_LIGHT_PRESSED;
-
-    public static Identifier BUTTON_DARK;
-    public static Identifier BUTTON_DARK_HOVERED;
-    public static Identifier BUTTON_DARK_PRESSED;
 
     public static Identifier PANORAMA_0;
     public static Identifier PANORAMA_1;
@@ -34,13 +40,19 @@ public class UIResourceUpdater {
 
         SETTINGS_ICON = GetTexture("icon_setting");
 
+        BACKGROUND_PANEL = GetTexture("background_panel");
+
+        BUTTON = GetTexture("button");
+        BUTTON_HIGHLIGHTED = GetTexture("button_borderless_lighthover");
+        BUTTON_PRESSED = GetTexture("button_borderless_lightpressed");
+
+        BUTTON_DARK = GetTexture("button_borderless_dark");
+        BUTTON_DARK_HIGHLIGHTED = GetTexture("button_borderless_darkhover");
+        BUTTON_DARK_PRESSED = GetTexture("button_borderless_darkpressed");
+
         BUTTON_LIGHT = GetTexture("button_borderless_light");
         BUTTON_LIGHT_HOVERED = GetTexture("button_borderless_lighthover");
         BUTTON_LIGHT_PRESSED = GetTexture("button_borderless_lightpressed");
-
-        BUTTON_DARK = GetTexture("button_borderless_dark");
-        BUTTON_DARK_HOVERED = GetTexture("button_borderless_darkhover");
-        BUTTON_DARK_PRESSED = GetTexture("button_borderless_darkpressed");
 
         PANORAMA_0 = GetTexture("panorama_0");
         PANORAMA_1 = GetTexture("panorama_1");
@@ -51,6 +63,6 @@ public class UIResourceUpdater {
     }
 
     private static Identifier GetTexture(String Name) {
-        return ResourceUtilities.GetTextureIdentifier(null, "textures/ui/" + Name + ".png");
+        return AssetUtilities.GetTextureIdentifier(null, "textures/ui/" + Name + ".png");
     }
 }

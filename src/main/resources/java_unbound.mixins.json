@@ -21,7 +21,9 @@
     "mods.yacl.DropdownControllerMixin",
     "mods.yacl.DropdownOptionsMixin",
     "mods.yacl.DropdownControllerElementAccessor",
-    "mods.yacl.DropdownWidgetMixin"
+    "mods.yacl.DropdownWidgetMixin",
+
+    "renderers.attachables.ItemInHandRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

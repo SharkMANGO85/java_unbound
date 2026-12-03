@@ -1,6 +1,5 @@
 package com.java_unbound.attachables.resolver;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.java_unbound.JavaUnbound;
@@ -18,7 +17,6 @@ import java.util.Map;
 public class AttachableGeometryResolver {
     public static HashMap<String, GeometryDefinition> GetResolvedGeometries(Path AttachablePath) {
         HashMap<String, GeometryDefinition> Geometries = new HashMap<>();
-
         String GeometryType = JsonUtilities.GetType("minecraft:attachable.description.geometry", AttachablePath);
 
         if (GeometryType == null) {
@@ -34,15 +32,28 @@ public class AttachableGeometryResolver {
             }
 
             for (Map.Entry<String, JsonElement> GeometryEntry : GeometryObject.entrySet()) {
-                String GeometryIdentifier = GeometryEntry.getValue().getAsString();
+                JsonElement Value = GeometryEntry.getValue();
 
-                Geometries.put(GeometryEntry.getKey(), GetGeometryDefinition(GeometryIdentifier, GeometryLoader.GetGeometry(GeometryIdentifier)));
+                if (Value == null || !Value.isJsonPrimitive()) {
+                    continue;
+                }
+
+                String GeometryIdentifier = Value.getAsString();
+                GeometryDefinition Definition = GetGeometryDefinition(GeometryIdentifier, GeometryLoader.GetGeometry(GeometryIdentifier));
+
+                if (Definition != null) {
+                    Geometries.put(GeometryEntry.getKey(), Definition);
+                }
             }
         } else if (GeometryType.equals("STRING")) {
             String GeometryValue = JsonUtilities.GetString("minecraft:attachable.description.geometry", AttachablePath);
 
             if (GeometryValue != null) {
-                Geometries.put("default", GetGeometryDefinition(GeometryValue, GeometryLoader.GetGeometry(GeometryValue)));
+                GeometryDefinition Definition = GetGeometryDefinition(GeometryValue, GeometryLoader.GetGeometry(GeometryValue));
+
+                if (Definition != null) {
+                    Geometries.put("default", Definition);
+                }
             }
         }
 
@@ -64,50 +75,42 @@ public class AttachableGeometryResolver {
         if (GeometryElement == null || !GeometryElement.isJsonObject()) {
             GeometryElement = GetFallbackGeometry(GeometryIdentifier);
 
-            if (GeometryElement == null) {
+            if (GeometryElement == null || !GeometryElement.isJsonObject()) {
                 JavaUnbound.LOGGER.error("GeometryElement is invalid. Identifier: {}", GeometryIdentifier);
                 return null;
             }
         }
 
         JsonObject RootObject = GeometryElement.getAsJsonObject();
-
         GeometryDefinition Definition = new GeometryDefinition();
 
         Definition.FormatVersion = GetString(RootObject, "format_version");
         Definition.Debug = GetBoolean(RootObject, "debug");
 
-        JsonElement GeometryObjectElement = RootObject.get("minecraft:geometry");
+        JsonElement GeometryArrayElement = RootObject.get("minecraft:geometry");
 
-        if (GeometryObjectElement == null || !GeometryObjectElement.isJsonArray()) {
-            JavaUnbound.LOGGER.debug("GeometryObject is invalid. Identifier: {}", GeometryIdentifier);
-            return Definition;
-        }
-
-        JsonArray GeometryArray = GeometryObjectElement.getAsJsonArray();
-
-        for (JsonElement GeometryEntry : GeometryArray) {
-            if (!GeometryEntry.isJsonObject()) {
-                continue;
+        if (GeometryArrayElement != null && GeometryArrayElement.isJsonArray()) {
+            for (JsonElement GeometryEntry : GeometryArrayElement.getAsJsonArray()) {
+                if (GeometryEntry.isJsonObject()) {
+                    AddGeometryEntry(Definition, GeometryIdentifier, GeometryEntry.getAsJsonObject());
+                }
             }
-
-            JsonObject GeometryObject = GeometryEntry.getAsJsonObject();
-            JsonObject DescriptionObject = GeometryObject.has("description") && GeometryObject.get("description").isJsonObject() ? GeometryObject.getAsJsonObject("description") : null;
-
-            if (DescriptionObject == null) {
-                continue;
-            }
-
-            String Identifier = GetString(DescriptionObject, "identifier");
-
-            if (Identifier == null || Identifier.isEmpty()) {
-                continue;
-            }
-
-            Definition.Geometries.put(Identifier, GetGeometryProperties(Identifier, GeometryEntry));
+        } else {
+            AddGeometryEntry(Definition, GeometryIdentifier, RootObject);
         }
 
         return Definition;
+    }
+
+    private static void AddGeometryEntry(GeometryDefinition Definition, String FallbackIdentifier, JsonObject Entry) {
+        JsonObject Description = GetObject(Entry, "description");
+        String Identifier = Description != null ? GetString(Description, "identifier") : null;
+
+        if (Identifier == null || Identifier.isEmpty()) {
+            Identifier = FallbackIdentifier;
+        }
+
+        Definition.Geometries.put(Identifier, GetGeometryProperties(Identifier, Entry));
     }
 
     private static GeometryPropertiesDefinition GetGeometryProperties(String GeometryIdentifier, JsonElement GeometryElement) {
@@ -119,14 +122,19 @@ public class AttachableGeometryResolver {
         }
 
         JsonObject GeometryObject = GeometryElement.getAsJsonObject();
+        JsonObject Description = GetObject(GeometryObject, "description");
+
+        if (Description == null) {
+            Description = new JsonObject();
+        }
 
         Definition.Bones = GetBones(GeometryIdentifier, GeometryObject.get("bones"));
-        Definition.BoneReferences = GetStringList(GeometryObject.get("bones"));
         Definition.Cape = GetString(GeometryObject, "cape");
-        Definition.Debug = GetBoolean(GeometryObject, "debug");
-        Definition.TextureHeight = GetInteger(GeometryObject, "textureheight");
-        Definition.TextureWidth = GetInteger(GeometryObject, "texturewidth");
-        Definition.VisibleBoundsOffset = GetStringList(GeometryObject.get("visible_bounds_offset"));
+        Definition.TextureHeight = GetInteger(Description, "texture_height");
+        Definition.TextureWidth = GetInteger(Description, "texture_width");
+        Definition.VisibleBoundsWidth = GetFloat(Description, "visible_bounds_width");
+        Definition.VisibleBoundsHeight = GetFloat(Description, "visible_bounds_height");
+        Definition.VisibleBoundsOffset = GetFloatList(Description.get("visible_bounds_offset"));
 
         return Definition;
     }
@@ -146,22 +154,21 @@ public class AttachableGeometryResolver {
             JsonObject BoneObject = BoneElement.getAsJsonObject();
             GeometryBoneDefinition Bone = new GeometryBoneDefinition();
 
-            Bone.BindPoseRotation = GetStringList(BoneObject.get("bind_pose_rotation"));
+            Bone.BindPoseRotation = GetFloatList(BoneObject.get("bind_pose_rotation"));
+            Bone.Binding = GetString(BoneObject, "binding");
             Bone.Cubes = GetCubes(BoneObject.get("cubes"));
-            Bone.CubeReferences = GetStringList(BoneObject.get("cubes"));
-            Bone.Debug = GetBoolean(BoneObject, "debug");
+            Bone.Inflate = GetFloat(BoneObject, "inflate");
             Bone.Locators = GetObjectMap(BoneObject.get("locators"));
             Bone.Mirror = GetBoolean(BoneObject, "mirror");
             Bone.Name = GetString(BoneObject, "name");
             Bone.NeverRender = GetBoolean(BoneObject, "neverRender");
             Bone.Parent = GetString(BoneObject, "parent");
-            Bone.Pivot = GetStringList(BoneObject.get("pivot"));
+            Bone.Pivot = GetFloatList(BoneObject.get("pivot"));
             Bone.PolyMesh = GetPolyMesh(BoneObject.get("poly_mesh"));
             Bone.RenderGroupId = GetInteger(BoneObject, "render_group_id");
             Bone.Reset = GetBoolean(BoneObject, "reset");
-            Bone.Rotation = GetStringList(BoneObject.get("rotation"));
+            Bone.Rotation = GetFloatList(BoneObject.get("rotation"));
             Bone.TextureMeshes = GetTextureMeshes(BoneObject.get("texture_meshes"));
-            Bone.TextureMeshReferences = GetStringList(BoneObject.get("texture_meshes"));
 
             Bones.add(Bone);
         }
@@ -184,10 +191,34 @@ public class AttachableGeometryResolver {
             JsonObject CubeObject = CubeElement.getAsJsonObject();
             GeometryCubeDefinition Cube = new GeometryCubeDefinition();
 
-            Cube.Mirror = GetBoolean(CubeObject, "mirror");
-            Cube.Origin = GetStringList(CubeObject.get("origin"));
-            Cube.Size = GetStringList(CubeObject.get("size"));
-            Cube.UV = GetStringList(CubeObject.get("uv"));
+            Cube.Mirror = GetNullableBoolean(CubeObject, "mirror");
+            Cube.Origin = GetFloatList(CubeObject.get("origin"));
+            Cube.Size = GetFloatList(CubeObject.get("size"));
+            Cube.Inflate = GetFloat(CubeObject, "inflate");
+            Cube.Pivot = GetFloatList(CubeObject.get("pivot"));
+            Cube.Rotation = GetFloatList(CubeObject.get("rotation"));
+
+            JsonElement UVElement = CubeObject.get("uv");
+
+            if (UVElement != null && UVElement.isJsonArray()) {
+                Cube.BoxUV = GetFloatList(UVElement);
+            } else if (UVElement != null && UVElement.isJsonObject()) {
+                for (Map.Entry<String, JsonElement> Face : UVElement.getAsJsonObject().entrySet()) {
+                    if (!Face.getValue().isJsonObject()) {
+                        continue;
+                    }
+
+                    JsonObject FaceObject = Face.getValue().getAsJsonObject();
+                    GeometryFaceUVDefinition FaceUV = new GeometryFaceUVDefinition();
+
+                    FaceUV.UV = GetFloatList(FaceObject.get("uv"));
+                    FaceUV.UVSize = GetFloatList(FaceObject.get("uv_size"));
+                    FaceUV.MaterialInstance = GetString(FaceObject, "material_instance");
+                    FaceUV.UVRotation = GetInteger(FaceObject, "uv_rotation");
+
+                    Cube.FaceUV.put(Face.getKey(), FaceUV);
+                }
+            }
 
             Cubes.add(Cube);
         }
@@ -205,10 +236,10 @@ public class AttachableGeometryResolver {
         JsonObject PolyMeshObject = PolyMeshElement.getAsJsonObject();
 
         Definition.NormalizedUVs = GetBoolean(PolyMeshObject, "normalized_uvs");
-        Definition.Normals = GetStringList(PolyMeshObject.get("normals"));
-        Definition.Polys = GetStringList(PolyMeshObject.get("polys"));
-        Definition.Positions = GetStringList(PolyMeshObject.get("positions"));
-        Definition.UVs = GetStringList(PolyMeshObject.get("uvs"));
+        Definition.Normals = PolyMeshObject.get("normals");
+        Definition.Polys = PolyMeshObject.get("polys");
+        Definition.Positions = PolyMeshObject.get("positions");
+        Definition.UVs = PolyMeshObject.get("uvs");
 
         return Definition;
     }
@@ -228,10 +259,10 @@ public class AttachableGeometryResolver {
             JsonObject TextureMeshObject = TextureMeshElement.getAsJsonObject();
             GeometryTextureMeshDefinition TextureMesh = new GeometryTextureMeshDefinition();
 
-            TextureMesh.LocalPivot = GetStringList(TextureMeshObject.get("local_pivot"));
-            TextureMesh.Position = GetStringList(TextureMeshObject.get("position"));
-            TextureMesh.Rotation = GetStringList(TextureMeshObject.get("rotation"));
-            TextureMesh.Scale = GetStringList(TextureMeshObject.get("scale"));
+            TextureMesh.LocalPivot = GetFloatList(TextureMeshObject.get("local_pivot"));
+            TextureMesh.Position = GetFloatList(TextureMeshObject.get("position"));
+            TextureMesh.Rotation = GetFloatList(TextureMeshObject.get("rotation"));
+            TextureMesh.Scale = GetFloatList(TextureMeshObject.get("scale"));
             TextureMesh.Texture = GetString(TextureMeshObject, "texture");
             TextureMesh.UsePixelDepth = GetBoolean(TextureMeshObject, "use_pixel_depth");
 
@@ -255,15 +286,29 @@ public class AttachableGeometryResolver {
         return ObjectMap;
     }
 
-    private static List<String> GetStringList(JsonElement ArrayElement) {
-        List<String> Values = new ArrayList<>();
+    private static JsonObject GetObject(JsonObject Object, String Key) {
+        JsonElement Element = Object.get(Key);
+
+        if (Element == null || !Element.isJsonObject()) {
+            return null;
+        }
+
+        return Element.getAsJsonObject();
+    }
+
+    private static List<Float> GetFloatList(JsonElement ArrayElement) {
+        List<Float> Values = new ArrayList<>();
 
         if (ArrayElement == null || !ArrayElement.isJsonArray()) {
             return Values;
         }
 
         for (JsonElement Element : ArrayElement.getAsJsonArray()) {
-            Values.add(Element.getAsString());
+            try {
+                Values.add(Element.getAsFloat());
+            } catch (Exception Exception) {
+                Values.add(0f);
+            }
         }
 
         return Values;
@@ -272,7 +317,7 @@ public class AttachableGeometryResolver {
     private static String GetString(JsonObject Object, String Key) {
         JsonElement Element = Object.get(Key);
 
-        if (Element == null || Element.isJsonNull()) {
+        if (Element == null || Element.isJsonNull() || !Element.isJsonPrimitive()) {
             return null;
         }
 
@@ -282,8 +327,18 @@ public class AttachableGeometryResolver {
     private static boolean GetBoolean(JsonObject Object, String Key) {
         JsonElement Element = Object.get(Key);
 
-        if (Element == null || Element.isJsonNull()) {
+        if (Element == null || Element.isJsonNull() || !Element.isJsonPrimitive()) {
             return false;
+        }
+
+        return Element.getAsBoolean();
+    }
+
+    private static Boolean GetNullableBoolean(JsonObject Object, String Key) {
+        JsonElement Element = Object.get(Key);
+
+        if (Element == null || Element.isJsonNull() || !Element.isJsonPrimitive()) {
+            return null;
         }
 
         return Element.getAsBoolean();
@@ -292,10 +347,28 @@ public class AttachableGeometryResolver {
     private static Integer GetInteger(JsonObject Object, String Key) {
         JsonElement Element = Object.get(Key);
 
-        if (Element == null || Element.isJsonNull()) {
+        if (Element == null || Element.isJsonNull() || !Element.isJsonPrimitive()) {
             return null;
         }
 
-        return Element.getAsInt();
+        try {
+            return Element.getAsInt();
+        } catch (Exception Exception) {
+            return null;
+        }
+    }
+
+    private static Float GetFloat(JsonObject Object, String Key) {
+        JsonElement Element = Object.get(Key);
+
+        if (Element == null || Element.isJsonNull() || !Element.isJsonPrimitive()) {
+            return null;
+        }
+
+        try {
+            return Element.getAsFloat();
+        } catch (Exception Exception) {
+            return null;
+        }
     }
 }

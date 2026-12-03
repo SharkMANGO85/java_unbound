@@ -2,8 +2,8 @@ package com.java_unbound.mixin;
 
 import com.java_unbound.JavaUnbound;
 import com.java_unbound.shared.resourcepack.ResourcePackOrder;
-import com.java_unbound.shared.resources.ResourceUpdater;
-import com.java_unbound.shared.resources.textures.TextureUpdater;
+import com.java_unbound.shared.loader.assets.AssetLoader;
+import com.java_unbound.shared.loader.assets.textures.TextureLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.repository.PackRepository;
 import org.spongepowered.asm.mixin.Mixin;
@@ -37,8 +37,8 @@ public abstract class MinecraftMixin {
             JavaUnbound.LOGGER.info("[MinecraftMixin] Rebuilding mapping before reload");
 
             ResourcePackOrder.Update(Repository);
-            ResourceUpdater.UpdateResources();
-            TextureUpdater.LoadTextures();
+            AssetLoader.UpdateAssets();
+            TextureLoader.LoadTextures();
 
             JavaUnbound.LOGGER.info("[MinecraftMixin] Mapping ready, reload continues");
         } catch (Exception Exception) {

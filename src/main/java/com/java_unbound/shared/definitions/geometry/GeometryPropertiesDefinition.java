@@ -4,14 +4,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class GeometryPropertiesDefinition {
-    public List<GeometryBoneDefinition> Bones = new ArrayList<>();
-    public List<String> BoneReferences = new ArrayList<>();
+    public String Identifier;
+    public String FormatVersion;
 
     public String Cape;
-    public boolean Debug;
-
     public Integer TextureHeight;
     public Integer TextureWidth;
+    public Float VisibleBoundsWidth;
+    public Float VisibleBoundsHeight;
 
-    public List<String> VisibleBoundsOffset = new ArrayList<>();
+    public List<GeometryBoneDefinition> Bones = new ArrayList<>();
+    public List<Float> VisibleBoundsOffset = new ArrayList<>();
 }

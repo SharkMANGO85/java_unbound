@@ -3,7 +3,7 @@ package com.java_unbound.mixin.resourcepacks;
 import com.java_unbound.mods.yacl.resource_pack.ResourcePackScreen;
 import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 import com.java_unbound.shared.loader.resourcepacks.ResourcePackLoader;
-import com.java_unbound.shared.resources.types.UIResourceUpdater;
+import com.java_unbound.shared.loader.assets.types.UIAssetUpdater;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -53,7 +53,7 @@ public abstract class PackEntryMixin {
 
         this.javaUnbound$Button.setPosition(Self.getContentRight() - 22, Self.getContentY() + 6);
 
-        Identifier SettingsIcon = UIResourceUpdater.SETTINGS_ICON;
+        Identifier SettingsIcon = UIAssetUpdater.SETTINGS_ICON;
         if (SettingsIcon == null) {return;}
 
         Graphics.blit(RenderPipelines.GUI_TEXTURED, SettingsIcon, this.javaUnbound$Button.getX() + 2, this.javaUnbound$Button.getY() + 2, 0.0F, 0.0F, 16, 16, 16, 16);

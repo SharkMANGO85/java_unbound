@@ -1,13 +1,53 @@
 package com.java_unbound.attachables.utilities;
 
 import com.java_unbound.JavaUnbound;
+import com.java_unbound.attachables.resolver.AttachableResolver;
 import com.java_unbound.mods.yacl.ResourcePackSettingsUtilities;
+import com.java_unbound.shared.definitions.attachables.AttachableDefinition;
 import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 
 public class AttachableResolverUtilities {
-    public static Path GetBaseAttachableFile(ResourcePackDefinition PackDefinition, String AttachableFileName, String AttachableIdentifier) {
+    public static HashMap<String, List<AttachableDefinition>> CachedAttachableItems = new HashMap<>();
+
+    public static void ClearCache() {
+        CachedAttachableItems.clear();
+    }
+
+    public static List<AttachableDefinition> GetAvailableItems(String Identifier) {
+        if (CachedAttachableItems.containsKey(Identifier)) {
+            return CachedAttachableItems.get(Identifier);
+        }
+
+        List<AttachableDefinition> Result = new ArrayList<>();
+        List<String> AttachableIds = AttachableResolver.Items.get(Identifier);
+
+        if (AttachableIds != null) {
+            for (String AttachableId : AttachableIds) {
+                AttachableDefinition Definition = AttachableResolver.LoadedAttachables.get(AttachableId);
+
+                if (Definition != null && !Result.contains(Definition)) {
+                    Result.add(Definition);
+                }
+            }
+        }
+
+        AttachableDefinition FallbackDefinition = AttachableResolver.LoadedAttachables.get(Identifier);
+
+        if (FallbackDefinition != null && !Result.contains(FallbackDefinition)) {
+            Result.add(FallbackDefinition);
+        }
+
+        CachedAttachableItems.put(Identifier, Result);
+
+        return Result;
+    }
+
+    public static Path GetBaseAttachableFile(ResourcePackDefinition PackDefinition, String AttachableFileName) {
         Path BaseAttachableFolder = GetBaseAttachableFolder(PackDefinition);
 
         if (BaseAttachableFolder == null) {

@@ -1,4 +1,3 @@
-
 package com.java_unbound.shared.loader.geomtries;
 
 import com.google.gson.JsonArray;
@@ -70,6 +69,8 @@ public class GeometryLoader {
             return;
         }
 
+        String FormatVersion = JsonUtilities.GetString("format_version", GeometryFile);
+
         for (JsonElement GeometryElement : GeometryArray) {
             if (!GeometryElement.isJsonObject()) {
                 JavaUnbound.LOGGER.error("GeometryElement is null for Path {}", GeometryFile);
@@ -95,9 +96,14 @@ public class GeometryLoader {
 
             if (LoadedGeometries.containsKey(GeometryIdentifier)) {
                 JavaUnbound.LOGGER.debug("Duplicate geometry identifier for Identifier {}", GeometryIdentifier);
+                continue;
             }
 
-            LoadedGeometries.putIfAbsent(GeometryIdentifier, GeometryObject);
+            if (FormatVersion != null && !GeometryObject.has("format_version")) {
+                GeometryObject.addProperty("format_version", FormatVersion);
+            }
+
+            LoadedGeometries.put(GeometryIdentifier, GeometryObject);
         }
     }
 

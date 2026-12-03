@@ -1,39 +1,75 @@
 package com.java_unbound.attachables.resolver;
 
 import com.google.gson.JsonObject;
+import com.google.gson.reflect.TypeToken;
 import com.java_unbound.JavaUnbound;
 import com.java_unbound.attachables.utilities.AttachableResolverUtilities;
 import com.java_unbound.shared.definitions.attachables.AttachableDefinition;
+import com.java_unbound.shared.definitions.attachables.AttachableItemDefinition;
 import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 import com.java_unbound.shared.resourcepack.ResourcePackOrder;
+import com.java_unbound.shared.systems.cache.AttachableCacheSystem;
+import com.java_unbound.shared.systems.cache.CacheStorage;
 import com.java_unbound.shared.utilities.JsonUtilities;
 import net.minecraft.server.packs.repository.PackRepository;
 
 import java.io.IOException;
+import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 public class AttachableResolver {
     public static HashMap<String, AttachableDefinition> LoadedAttachables = new HashMap<>();
     public static List<String> MissingDefinitons = new ArrayList<>();
+    public static HashMap<String, List<String>> Items = new HashMap<>();
+    private static final Type AttachableCacheType = new TypeToken<AttachableCacheSystem.AttachableCacheData>() {}.getType();
 
     public static void LoadAttachables() {
         JavaUnbound.LOGGER.error("=========================JAVA UNBOUNDED ATTACHABLES==============================");
 
+        CacheStorage.RegisterCache("AttachableCache", AttachableCacheType);
+
+        String Fingerprint = AttachableCacheSystem.GetResourcePackFingerprint();
+        AttachableCacheSystem.AttachableCacheData Cache = CacheStorage.ReloadCache("AttachableCache");
+
+        if (Fingerprint != null && Cache != null && Fingerprint.equals(Cache.Fingerprint) && Cache.Attachables != null) {
+
+            ClearCache();
+            LoadedAttachables = Cache.Attachables;
+
+            JavaUnbound.LOGGER.error("Fingerprint: {}; Cached: {}", Fingerprint, Cache != null ? Cache.Fingerprint : "none");
+
+            for (AttachableDefinition Definition : LoadedAttachables.values()) {
+                IndexAttachableItems(Definition);
+                AttachableResolverUtilities.GetAvailableItems(Definition.Identifier);
+            }
+
+            JavaUnbound.LOGGER.error("Loaded {} Attachables from Cache!", LoadedAttachables.size());
+            JavaUnbound.LOGGER.error("=========================JAVA UNBOUNDED ATTACHABLES==============================");
+            return;
+        }
+
+        JavaUnbound.LOGGER.error("Attachable cache invalid. Rebuilding...");
+
         ClearCache();
         PreloadAttachables();
 
-        JavaUnbound.LOGGER.error("=========================JAVA UNBOUNDED ATTACHABLES==============================");
-    }
+        if (Fingerprint != null) {
+            AttachableCacheSystem.AttachableCacheData NewCache = new AttachableCacheSystem.AttachableCacheData();
 
-    public static void ClearCache() {
-        LoadedAttachables.clear();
-        MissingDefinitons.clear();
-        AttachableTextureResolver.ClearCache();
+            NewCache.Fingerprint = Fingerprint;
+            NewCache.Attachables = LoadedAttachables;
+
+            CacheStorage.SaveCache("AttachableCache", NewCache);
+        }
+
+        JavaUnbound.LOGGER.error("Cached {} Attachables!", LoadedAttachables.size());
+        JavaUnbound.LOGGER.error("=========================JAVA UNBOUNDED ATTACHABLES==============================");
     }
 
     public static void PreloadAttachables() {
@@ -82,11 +118,7 @@ public class AttachableResolver {
             return;
         }
 
-        if (AttachableIdentifier.startsWith("minecraft:")) {
-            Definition = GetMinecraftAttachableDefinition(PackDefinition, AttachablePath);
-        } else {
-
-        }
+        Definition = GetAttachableDefinition(PackDefinition, AttachablePath);
 
         if (Definition == null) {
             if (MissingDefinitons.contains(AttachableIdentifier)) {
@@ -102,7 +134,7 @@ public class AttachableResolver {
         LoadedAttachables.put(AttachableIdentifier, Definition);
     }
 
-    private static AttachableDefinition GetMinecraftAttachableDefinition(ResourcePackDefinition PackDefinition, Path AttachablePath) {
+    private static AttachableDefinition GetAttachableDefinition(ResourcePackDefinition PackDefinition, Path AttachablePath) {
         JsonObject AttachableFileObject = JsonUtilities.GetObject("minecraft:attachable.description", AttachablePath);
 
         if (AttachableFileObject == null) {
@@ -112,14 +144,25 @@ public class AttachableResolver {
 
         AttachableDefinition Definition = new AttachableDefinition();
 
-        Definition.Textures = AttachableTextureResolver.GetResolvedTextures(AttachablePath);
+        Definition.Identifier = JsonUtilities.GetString("minecraft:attachable.description.identifier", AttachablePath);
+        Definition.Textures = AttachableTextureResolver.GetResolvedTextures(PackDefinition, AttachablePath);
         Definition.Geometries = AttachableGeometryResolver.GetResolvedGeometries(AttachablePath);
         Definition.RenderControllers = AttachableRenderControllerResolver.GetResolvedRenderControllers(AttachablePath);
+        Definition.Items = AttachableItemResolver.GetResolvedItems(AttachablePath);
+        Definition.QueryableGeometry = JsonUtilities.GetString("minecraft:attachable.description.queryable_geometry", AttachablePath);
+
+        IndexAttachableItems(Definition);
+        AttachableResolverUtilities.GetAvailableItems(Definition.Identifier);
 
         return Definition;
     }
 
-
+    private static void IndexAttachableItems(AttachableDefinition Definition) {
+        for (AttachableItemDefinition ItemDefinition : Definition.Items.values()) {
+            Items.putIfAbsent(ItemDefinition.ItemIdentifier, new ArrayList<>());
+            Items.get(ItemDefinition.ItemIdentifier).add(Definition.Identifier);
+        }
+    }
 
     private static void StreamFolder(ResourcePackDefinition PackDefinition, Path AttachableFolder, boolean IsSubpackFolder) {
         if (AttachableFolder == null) {return;}
@@ -133,5 +176,13 @@ public class AttachableResolver {
         } catch (IOException Exception) {
             JavaUnbound.LOGGER.error(Exception.getMessage());
         }
+    }
+
+    private static void ClearCache() {
+        LoadedAttachables.clear();
+        MissingDefinitons.clear();
+        Items.clear();
+        AttachableResolverUtilities.ClearCache();
+        AttachableTextureResolver.ClearCache();
     }
 }

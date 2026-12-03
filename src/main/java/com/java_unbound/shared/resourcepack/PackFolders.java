@@ -65,6 +65,20 @@ public final class PackFolders {
         Definition.Mapper.SetIdentifier(MinecraftPath, ResourcePath);
     }
 
+    public static void SetAbsolutePathIdentifier(ResourcePackDefinition Definition, String MinecraftPath, String ResourcePath) {
+        Path AbsolutePath = Path.of(ResourcePath);
+        Path DesiredPath = GetDebugFolder(Definition).resolve("assets").resolve(MinecraftPath);
+
+        try {
+            Files.createDirectories(DesiredPath.getParent());
+            Files.copy(AbsolutePath, DesiredPath, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException Exception) {
+            JavaUnbound.LOGGER.error("Failed to copy debug resource: " + DesiredPath, Exception);
+        }
+
+        Definition.Mapper.SetIdentifier(MinecraftPath, ResourcePath);
+    }
+
     public static void CreateDebugFolder(ResourcePackDefinition Definition) {
         if (!Files.exists(Definition.Path)) {
             JavaUnbound.LOGGER.error("Pack folder does not exist: {}", Definition.Path);
