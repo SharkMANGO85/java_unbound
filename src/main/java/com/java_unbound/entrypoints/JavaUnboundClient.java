@@ -7,6 +7,7 @@ import com.java_unbound.shared.converters.TgaConverter;
 import com.java_unbound.shared.loader.geomtries.GeometryLoader;
 import com.java_unbound.shared.loader.render_controllers.RenderControllerLoader;
 import com.java_unbound.shared.loader.resourcepacks.ResourcePackLoader;
+import com.java_unbound.shared.resourcepack.FolderResources;
 import com.java_unbound.shared.resourcepack.PackFolders;
 import com.java_unbound.shared.loader.assets.AssetLoader;
 import com.java_unbound.shared.loader.assets.AssetUtilities;
@@ -23,6 +24,8 @@ public class JavaUnboundClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         JavaUnbound.LOGGER.error("=========================JAVA UNBOUNDED CLIENT==============================");
+
+        PackFolders.DeleteDebugFolder();
 
         AssetUtilities.ClearTextureCache();
         AssetLoader.UpdateAssets();

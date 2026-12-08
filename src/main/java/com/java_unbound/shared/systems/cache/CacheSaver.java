@@ -12,7 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class CacheSaver {
-    private static final Gson Gson = new GsonBuilder().setPrettyPrinting().create();
+    private static final Gson Gson = new GsonBuilder().create();
     public static final JsonObject Caches = new JsonObject();
 
     public static void LoadCache() {

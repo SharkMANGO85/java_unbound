@@ -6,6 +6,8 @@ import com.java_unbound.JavaUnbound;
 import com.java_unbound.attachables.utilities.AttachableResolverUtilities;
 import com.java_unbound.shared.definitions.attachables.AttachableDefinition;
 import com.java_unbound.shared.definitions.attachables.AttachableItemDefinition;
+import com.java_unbound.shared.definitions.geometry.GeometryDefinition;
+import com.java_unbound.shared.definitions.render_controller.RenderControllerDefinition;
 import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 import com.java_unbound.shared.resourcepack.ResourcePackOrder;
 import com.java_unbound.shared.systems.cache.AttachableCacheSystem;
@@ -17,10 +19,7 @@ import java.io.IOException;
 import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Stream;
 
 public class AttachableResolver {
@@ -38,13 +37,15 @@ public class AttachableResolver {
         AttachableCacheSystem.AttachableCacheData Cache = CacheStorage.ReloadCache("AttachableCache");
 
         if (Fingerprint != null && Cache != null && Fingerprint.equals(Cache.Fingerprint) && Cache.Attachables != null) {
-
             ClearCache();
+
+            AttachableGeometryResolver.Registry = Cache.Geometries != null ? Cache.Geometries : new HashMap<>();
+            AttachableRenderControllerResolver.Registry = Cache.RenderControllers != null ? Cache.RenderControllers : new HashMap<>();
+
             LoadedAttachables = Cache.Attachables;
 
-            JavaUnbound.LOGGER.error("Fingerprint: {}; Cached: {}", Fingerprint, Cache != null ? Cache.Fingerprint : "none");
-
             for (AttachableDefinition Definition : LoadedAttachables.values()) {
+                HydrateReferences(Definition);
                 IndexAttachableItems(Definition);
                 AttachableResolverUtilities.GetAvailableItems(Definition.Identifier);
             }
@@ -134,6 +135,27 @@ public class AttachableResolver {
         LoadedAttachables.put(AttachableIdentifier, Definition);
     }
 
+    private static void HydrateReferences(AttachableDefinition Definition) {
+        Definition.Geometries = new HashMap<>();
+        Definition.RenderControllers = new HashMap<>();
+
+        for (Map.Entry<String, String> Ref : Definition.GeometryRefrences.entrySet()) {
+            GeometryDefinition Geometry = AttachableGeometryResolver.Registry.get(Ref.getValue());
+
+            if (Geometry != null) {
+                Definition.Geometries.put(Ref.getKey(), Geometry);
+            }
+        }
+
+        for (Map.Entry<String, String> Ref : Definition.RenderControllerRefrences.entrySet()) {
+            RenderControllerDefinition Controller = AttachableRenderControllerResolver.Registry.get(Ref.getValue());
+
+            if (Controller != null) {
+                Definition.RenderControllers.put(Ref.getKey(), Controller);
+            }
+        }
+    }
+
     private static AttachableDefinition GetAttachableDefinition(ResourcePackDefinition PackDefinition, Path AttachablePath) {
         JsonObject AttachableFileObject = JsonUtilities.GetObject("minecraft:attachable.description", AttachablePath);
 
@@ -146,11 +168,12 @@ public class AttachableResolver {
 
         Definition.Identifier = JsonUtilities.GetString("minecraft:attachable.description.identifier", AttachablePath);
         Definition.Textures = AttachableTextureResolver.GetResolvedTextures(PackDefinition, AttachablePath);
-        Definition.Geometries = AttachableGeometryResolver.GetResolvedGeometries(AttachablePath);
-        Definition.RenderControllers = AttachableRenderControllerResolver.GetResolvedRenderControllers(AttachablePath);
+        Definition.GeometryRefrences = AttachableGeometryResolver.GetResolvedGeometryRefrences(AttachablePath);
+        Definition.RenderControllerRefrences = AttachableRenderControllerResolver.GetResolvedRenderControllerRefrences(AttachablePath);
         Definition.Items = AttachableItemResolver.GetResolvedItems(AttachablePath);
         Definition.QueryableGeometry = JsonUtilities.GetString("minecraft:attachable.description.queryable_geometry", AttachablePath);
 
+        HydrateReferences(Definition);
         IndexAttachableItems(Definition);
         AttachableResolverUtilities.GetAvailableItems(Definition.Identifier);
 
@@ -184,5 +207,7 @@ public class AttachableResolver {
         Items.clear();
         AttachableResolverUtilities.ClearCache();
         AttachableTextureResolver.ClearCache();
+        AttachableGeometryResolver.ClearCache();
+        AttachableRenderControllerResolver.ClearCache();
     }
 }

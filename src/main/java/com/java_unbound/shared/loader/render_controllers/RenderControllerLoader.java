@@ -7,7 +7,6 @@ import com.java_unbound.JavaUnbound;
 import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 import com.java_unbound.shared.resourcepack.ResourcePackOrder;
 import com.java_unbound.shared.utilities.JsonUtilities;
-import com.java_unbound.shared.utilities.RenderControllerUtilities;
 import net.minecraft.server.packs.repository.PackRepository;
 
 import java.io.IOException;

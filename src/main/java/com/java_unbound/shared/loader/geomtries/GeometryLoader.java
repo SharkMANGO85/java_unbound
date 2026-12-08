@@ -6,7 +6,6 @@ import com.google.gson.JsonObject;
 import com.java_unbound.JavaUnbound;
 import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 import com.java_unbound.shared.resourcepack.ResourcePackOrder;
-import com.java_unbound.shared.utilities.GeometryUtilities;
 import com.java_unbound.shared.utilities.JsonUtilities;
 import net.minecraft.server.packs.repository.PackRepository;
 

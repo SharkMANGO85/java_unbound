@@ -4,6 +4,7 @@ package com.java_unbound.shared.loader.assets.textures;
 import com.java_unbound.JavaUnbound;
 import com.java_unbound.shared.loader.assets.textures.screens.main_screen.PanoramaLoader;
 import com.java_unbound.shared.loader.assets.textures.screens.main_screen.TitleLoader;
+import com.java_unbound.shared.loader.assets.textures.terrain.TerrainLoader;
 import com.java_unbound.shared.loader.assets.textures.ui.ButtonLoader;
 import net.minecraft.client.Minecraft;
 
@@ -15,6 +16,7 @@ public class TextureLoader {
             PanoramaLoader.LoadPanoramaTextures();
             TitleLoader.LoadTitleTexture();
             ButtonLoader.LoadButtonTextures();
+            TerrainLoader.LoadTerrainTextures();
         } catch (Exception Exception) {
             JavaUnbound.LOGGER.error("[TextureUpdater] Failed to load textures", Exception);
         }

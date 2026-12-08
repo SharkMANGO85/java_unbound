@@ -15,20 +15,26 @@ import java.util.List;
 import java.util.Map;
 
 public class AttachableGeometryResolver {
-    public static HashMap<String, GeometryDefinition> GetResolvedGeometries(Path AttachablePath) {
-        HashMap<String, GeometryDefinition> Geometries = new HashMap<>();
+    public static HashMap<String, GeometryDefinition> Registry = new HashMap<>();
+
+    public static void ClearCache() {
+        Registry = new HashMap<>();
+    }
+
+    public static HashMap<String, String> GetResolvedGeometryRefrences(Path AttachablePath) {
+        HashMap<String, String> Refrences = new HashMap<>();
         String GeometryType = JsonUtilities.GetType("minecraft:attachable.description.geometry", AttachablePath);
 
         if (GeometryType == null) {
             JavaUnbound.LOGGER.error("GeometryType is null. Path: {}", AttachablePath);
-            return Geometries;
+            return Refrences;
         }
 
         if (GeometryType.equals("OBJECT")) {
             JsonObject GeometryObject = JsonUtilities.GetObject("minecraft:attachable.description.geometry", AttachablePath);
 
             if (GeometryObject == null) {
-                return Geometries;
+                return Refrences;
             }
 
             for (Map.Entry<String, JsonElement> GeometryEntry : GeometryObject.entrySet()) {
@@ -39,26 +45,37 @@ public class AttachableGeometryResolver {
                 }
 
                 String GeometryIdentifier = Value.getAsString();
-                GeometryDefinition Definition = GetGeometryDefinition(GeometryIdentifier, GeometryLoader.GetGeometry(GeometryIdentifier));
 
-                if (Definition != null) {
-                    Geometries.put(GeometryEntry.getKey(), Definition);
+                if (RegisterGeometry(GeometryIdentifier)) {
+                    Refrences.put(GeometryEntry.getKey(), GeometryIdentifier);
                 }
             }
         } else if (GeometryType.equals("STRING")) {
             String GeometryValue = JsonUtilities.GetString("minecraft:attachable.description.geometry", AttachablePath);
 
-            if (GeometryValue != null) {
-                GeometryDefinition Definition = GetGeometryDefinition(GeometryValue, GeometryLoader.GetGeometry(GeometryValue));
-
-                if (Definition != null) {
-                    Geometries.put("default", Definition);
-                }
+            if (GeometryValue != null && RegisterGeometry(GeometryValue)) {
+                Refrences.put("default", GeometryValue);
             }
         }
 
-        return Geometries;
+        return Refrences;
     }
+
+    private static boolean RegisterGeometry(String GeometryIdentifier) {
+        if (Registry.containsKey(GeometryIdentifier)) {
+            return true;
+        }
+
+        GeometryDefinition Definition = GetGeometryDefinition(GeometryIdentifier, GeometryLoader.GetGeometry(GeometryIdentifier));
+
+        if (Definition == null) {
+            return false;
+        }
+
+        Registry.put(GeometryIdentifier, Definition);
+        return true;
+    }
+
 
     private static JsonElement GetFallbackGeometry(String GeometryIdentifier) {
         JsonElement FallbackGeometry = FallbackLoader.GetFallbackGeometry(GeometryIdentifier);

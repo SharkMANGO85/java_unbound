@@ -35,6 +35,24 @@ public final class PackFolders {
         return GetConfigsFolder().resolve("java_unbound_debug").resolve(Definition.FolderName);
     }
 
+    public static void DeleteDebugFolder() {
+        Path Folder = GetConfigsFolder().resolve("java_unbound_debug");
+
+        if (!Files.exists(Folder)) {return;}
+
+        try (Stream<Path> Paths = Files.walk(Folder)) {
+            Paths.sorted(Comparator.reverseOrder()).forEach(Path -> {
+                try {
+                    Files.delete(Path);
+                } catch (IOException Exception) {
+                    throw new UncheckedIOException(Exception);
+                }
+            });
+        } catch (IOException | UncheckedIOException Exception) {
+            JavaUnbound.LOGGER.error("Failed to delete debug folder: " + Folder, Exception);
+        }
+    }
+
     public static Path GetDevelopmentDebugFolder(ResourcePackDefinition Definition) {
         if (!JavaUnbound.DEBUG) {
             return null;

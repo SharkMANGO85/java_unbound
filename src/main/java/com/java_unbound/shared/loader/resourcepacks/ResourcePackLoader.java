@@ -5,6 +5,7 @@ import com.java_unbound.shared.definitions.resourcepack.language.LanguageResourc
 import com.java_unbound.shared.definitions.resourcepack.manifest.ManifestDefinition;
 import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 import com.java_unbound.shared.resourcepack.PackFolders;
+import com.java_unbound.shared.resourcepack.VirtualResources;
 
 import java.io.IOException;
 import java.nio.file.Files;

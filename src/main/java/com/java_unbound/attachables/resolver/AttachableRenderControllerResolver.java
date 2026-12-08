@@ -21,53 +21,81 @@ import java.util.List;
 import java.util.Map;
 
 public class AttachableRenderControllerResolver {
-    public static HashMap<String, RenderControllerDefinition> GetResolvedRenderControllers(Path AttachablePath) {
-        HashMap<String, RenderControllerDefinition> RenderControllers = new HashMap<>();
+    public static HashMap<String, RenderControllerDefinition> Registry = new HashMap<>();
 
-        String RenderControllerType = JsonUtilities.GetType("minecraft:attachable.description.render_controllers", AttachablePath);
+    public static void ClearCache() {
+        Registry = new HashMap<>();
+    }
 
-        if (RenderControllerType == null) {
-            JavaUnbound.LOGGER.error("RenderControllerType is null. Path: {}", AttachablePath);
-            return RenderControllers;
+    private static boolean RegisterRenderController(String Identifier) {
+        if (Registry.containsKey(Identifier)) {
+            return true;
         }
 
-        if (RenderControllerType.equals("OBJECT")) {
-            JsonObject RenderControllerObject = JsonUtilities.GetObject("minecraft:attachable.description.render_controllers", AttachablePath);
+        RenderControllerDefinition Definition = GetRenderControllerDefinition(Identifier, RenderControllerLoader.GetRenderController(Identifier));
 
-            if (RenderControllerObject == null) {
-                return RenderControllers;
+        if (Definition == null) {
+            return false;
+        }
+
+        Registry.put(Identifier, Definition);
+        return true;
+    }
+
+    public static HashMap<String, String> GetResolvedRenderControllerRefrences(Path AttachablePath) {
+        HashMap<String, String> Refrences = new HashMap<>();
+        String Type = JsonUtilities.GetType("minecraft:attachable.description.render_controllers", AttachablePath);
+
+        if (Type == null) {
+            JavaUnbound.LOGGER.error("RenderControllerType is null. Path: {}", AttachablePath);
+            return Refrences;
+        }
+
+        if (Type.equals("OBJECT")) {
+            JsonObject Object = JsonUtilities.GetObject("minecraft:attachable.description.render_controllers", AttachablePath);
+
+            if (Object == null) {
+                return Refrences;
             }
 
-            for (Map.Entry<String, JsonElement> RenderControllerEntry : RenderControllerObject.entrySet()) {
-                RenderControllers.put(RenderControllerEntry.getKey(), GetRenderControllerDefinition(RenderControllerEntry.getKey(), RenderControllerEntry.getValue()));
+            for (String Key : Object.keySet()) {
+                if (RegisterRenderController(Key)) {
+                    Refrences.put(Key, Key);
+                }
             }
-        } else if (RenderControllerType.equals("STRING")) {
-            String RenderControllerValue = JsonUtilities.GetString("minecraft:attachable.description.render_controllers", AttachablePath);
+        } else if (Type.equals("STRING")) {
+            String Value = JsonUtilities.GetString("minecraft:attachable.description.render_controllers", AttachablePath);
 
-            if (RenderControllerValue != null) {
-                RenderControllers.put("default", GetRenderControllerDefinition(RenderControllerValue, RenderControllerLoader.GetRenderController(RenderControllerValue)));
+            if (Value != null && RegisterRenderController(Value)) {
+                Refrences.put("default", Value);
             }
-        } else if (RenderControllerType.equals("ARRAY")) {
-            JsonArray RenderControllerArray = JsonUtilities.GetArray("minecraft:attachable.description.render_controllers", AttachablePath);
+        } else if (Type.equals("ARRAY")) {
+            JsonArray Array = JsonUtilities.GetArray("minecraft:attachable.description.render_controllers", AttachablePath);
 
-            if (RenderControllerArray == null) {return RenderControllers;}
+            if (Array == null) {
+                return Refrences;
+            }
 
             int Index = 0;
 
-            for (JsonElement RenderControllerElement : RenderControllerArray) {
-                if (RenderControllerElement.isJsonPrimitive() && RenderControllerElement.getAsJsonPrimitive().isString()) {
-                    String RenderControllerValue = RenderControllerElement.getAsString();
+            for (JsonElement Element : Array) {
+                if (Element.isJsonPrimitive() && Element.getAsJsonPrimitive().isString()) {
+                    String Value = Element.getAsString();
 
-                    RenderControllers.put("default_" + Index++, GetRenderControllerDefinition(RenderControllerValue, RenderControllerLoader.GetRenderController(RenderControllerValue)));
-                } else if (RenderControllerElement.isJsonObject()) {
-                    for (Map.Entry<String, JsonElement> RenderControllerEntry : RenderControllerElement.getAsJsonObject().entrySet()) {
-                        RenderControllers.put(RenderControllerEntry.getKey(), GetRenderControllerDefinition(RenderControllerEntry.getKey(), RenderControllerLoader.GetRenderController(RenderControllerEntry.getKey())));
+                    if (RegisterRenderController(Value)) {
+                        Refrences.put("default_" + Index++, Value);
+                    }
+                } else if (Element.isJsonObject()) {
+                    for (String Key : Element.getAsJsonObject().keySet()) {
+                        if (RegisterRenderController(Key)) {
+                            Refrences.put(Key, Key);
+                        }
                     }
                 }
             }
         }
 
-        return RenderControllers;
+        return Refrences;
     }
 
     private static JsonElement GetFallbackRenderController(String RenderControllerIdentifier) {
@@ -332,7 +360,9 @@ public class AttachableRenderControllerResolver {
             String Key = Entry.getKey();
             JsonElement Value = Entry.getValue();
 
-            if (!Value.isJsonArray()) {continue;}
+            if (!Value.isJsonArray()) {
+                continue;
+            }
 
             List<String> Values = new ArrayList<>();
 

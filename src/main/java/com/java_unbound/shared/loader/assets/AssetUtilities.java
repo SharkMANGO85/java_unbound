@@ -177,6 +177,50 @@ public class AssetUtilities {
         return null;
     }
 
+    public static Path GetSubpackFolder(ResourcePackDefinition Definition, String FolderPath) {
+        String SelectedSubpack = ResourcePackSettingsUtilities.GetSubpackSetting(Definition.Manifest.Header.UUID);
+
+        if (SelectedSubpack == null || SelectedSubpack.isEmpty()) {
+            return null;
+        }
+
+        Path SubpacksFolder = Definition.Path.resolve("subpacks").normalize();
+        Path SubpackFolder = SubpacksFolder.resolve(SelectedSubpack).normalize();
+
+        if (!SubpackFolder.startsWith(SubpacksFolder) || !Files.isDirectory(SubpackFolder)) {
+            JavaUnbound.LOGGER.error("Invalid subpack folder: {}", SelectedSubpack);
+            return null;
+        }
+
+        if (FolderPath == null) {
+            return SubpackFolder;
+        }
+
+        Path ResolvedPath = SubpackFolder.resolve(FolderPath).normalize();
+
+        if (!ResolvedPath.startsWith(SubpackFolder) || !Files.exists(ResolvedPath)) {
+            return null;
+        }
+
+        return ResolvedPath;
+    }
+
+    public static Path GetBaseFolder(ResourcePackDefinition Definition, String FolderPath) {
+        Path BaseFolder = Definition.Path.normalize();
+
+        if (FolderPath == null) {
+            return BaseFolder;
+        }
+
+        Path ResolvedPath = BaseFolder.resolve(FolderPath).normalize();
+
+        if (!ResolvedPath.startsWith(BaseFolder) || !Files.exists(ResolvedPath)) {
+            return null;
+        }
+
+        return ResolvedPath;
+    }
+
     private static boolean IsFallback(Identifier Id) {
         return Id.getNamespace().equals(JavaUnbound.MOD_ID) && Id.getPath().startsWith("fallback/");
     }

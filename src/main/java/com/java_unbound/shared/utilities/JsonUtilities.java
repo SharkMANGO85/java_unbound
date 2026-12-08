@@ -75,8 +75,12 @@ public class JsonUtilities {
     }
 
     private static JsonElement ReadPath(JsonObject Parent, String JsonPath) {
-        if (Parent == null || JsonPath == null || JsonPath.isBlank()) {
+        if (Parent == null) {
             return null;
+        }
+
+        if (JsonPath == null || JsonPath.isBlank()) {
+            return Parent;
         }
 
         JsonElement Current = Parent;
@@ -125,12 +129,12 @@ public class JsonUtilities {
     }
 
     public static JsonObject GetObject(String Type, Path JsonPath) {
-        JsonObject Object = JsonPath == null ? null : ReadJson(JsonPath);
-
         if (JsonPath == null) {
             JavaUnbound.LOGGER.error("Cannot load JSON object: JSON file path is null.");
             return null;
         }
+
+        JsonObject Object = ReadJson(JsonPath);
 
         if (Object == null) {
             return null;

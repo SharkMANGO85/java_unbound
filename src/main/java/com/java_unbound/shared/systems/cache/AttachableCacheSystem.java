@@ -3,6 +3,8 @@ package com.java_unbound.shared.systems.cache;
 import com.java_unbound.JavaUnbound;
 import com.java_unbound.attachables.utilities.AttachableResolverUtilities;
 import com.java_unbound.shared.definitions.attachables.AttachableDefinition;
+import com.java_unbound.shared.definitions.geometry.GeometryDefinition;
+import com.java_unbound.shared.definitions.render_controller.RenderControllerDefinition;
 import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
 import com.java_unbound.shared.resourcepack.ResourcePackOrder;
 import net.minecraft.server.packs.repository.PackRepository;
@@ -18,12 +20,15 @@ import java.util.List;
 import java.util.stream.Stream;
 
 public class AttachableCacheSystem {
-    private static final int CACHE_VERSION = 2;
-
     public static class AttachableCacheData {
         public String Fingerprint;
+
+        public HashMap<String, GeometryDefinition> Geometries = new HashMap<>();
+        public HashMap<String, RenderControllerDefinition> RenderControllers = new HashMap<>();
         public HashMap<String, AttachableDefinition> Attachables = new HashMap<>();
     }
+
+    private static final int CACHE_VERSION = 3;
 
     public static String GetResourcePackFingerprint() {
         try {
@@ -66,7 +71,7 @@ public class AttachableCacheSystem {
         }
     }
 
-    private static void UpdateFolderFingerprint(java.security.MessageDigest Digest, Path Folder, String Extension, boolean IncludeMetadata) throws IOException {
+    private static void UpdateFolderFingerprint(MessageDigest Digest, Path Folder, String Extension, boolean IncludeMetadata) throws IOException {
         if (Folder == null || !Files.isDirectory(Folder)) {
             return;
         }

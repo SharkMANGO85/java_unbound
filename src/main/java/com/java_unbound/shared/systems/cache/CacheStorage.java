@@ -22,6 +22,7 @@ public class CacheStorage {
 
     public static <T> T ReloadCache(String Name) {
         CacheInstances.remove(Name);
+
         return GetCache(Name);
     }
 
