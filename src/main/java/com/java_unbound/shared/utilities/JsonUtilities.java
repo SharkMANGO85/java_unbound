@@ -12,7 +12,7 @@ import java.nio.file.Path;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class JsonUtilities {
-    private static final ConcurrentHashMap<Path, JsonObject> JsonCache = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Path, JsonElement> JsonCache = new ConcurrentHashMap<>();
 
     public static void ClearCache() {
         JsonCache.clear();
@@ -46,32 +46,47 @@ public class JsonUtilities {
         return Element != null && Element.isJsonArray() ? Element.getAsJsonArray() : null;
     }
 
-    private static JsonObject ReadJson(Path JsonFile) {
+    private static JsonElement ReadJsonElement(Path JsonFile) {
         Path NormalizedPath = JsonFile.toAbsolutePath().normalize();
 
-        JsonObject CachedObject = JsonCache.get(NormalizedPath);
+        JsonElement CachedElement = JsonCache.get(NormalizedPath);
 
-        if (CachedObject != null) {
-            return CachedObject;
-        }
+        if (CachedElement != null) {return CachedElement;}
 
         try {
             JsonElement Element = JsonParser.parseString(Files.readString(NormalizedPath));
 
-            if (!Element.isJsonObject()) {
-                JavaUnbound.LOGGER.debug("Skipping JSON file (root is not an object): {}", NormalizedPath);
-                return null;
-            }
+            JsonElement ExistingElement = JsonCache.putIfAbsent(NormalizedPath, Element);
 
-            JsonObject Object = Element.getAsJsonObject();
-
-            JsonObject ExistingObject = JsonCache.putIfAbsent(NormalizedPath, Object);
-
-            return ExistingObject != null ? ExistingObject : Object;
+            return ExistingElement != null ? ExistingElement : Element;
         } catch (Exception Exception) {
             JavaUnbound.LOGGER.error("Failed to read JSON file: {}", NormalizedPath, Exception);
             return null;
         }
+    }
+
+    private static JsonObject ReadJson(Path JsonFile) {
+        JsonElement Element = ReadJsonElement(JsonFile);
+
+        if (Element == null || !Element.isJsonObject()) {return null;}
+
+        return Element.getAsJsonObject();
+    }
+
+    public static JsonElement GetRootElement(Path JsonFile) {
+        if (JsonFile == null) {
+            JavaUnbound.LOGGER.error("Cannot load JSON element: JSON file path is null.");
+            return null;
+        }
+
+        Path NormalizedPath = JsonFile.toAbsolutePath().normalize();
+
+        if (!Files.isRegularFile(NormalizedPath)) {
+            JavaUnbound.LOGGER.error("JSON file does not exist: {}", NormalizedPath);
+            return null;
+        }
+
+        return ReadJsonElement(NormalizedPath);
     }
 
     private static JsonElement ReadPath(JsonObject Parent, String JsonPath) {

@@ -17,6 +17,7 @@ public class FallbackUtilities {
 
     public static JsonObject GetFallbackJsonObject(String ResourcePath) {
         byte[] Data = GetFallbackBytes(ResourcePath);
+
         if (Data == null) {
             return null;
         }

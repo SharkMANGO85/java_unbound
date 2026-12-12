@@ -1,3 +1,4 @@
+
 package com.java_unbound.shared.definitions.resourcepack;
 
 import com.google.gson.JsonObject;
@@ -20,7 +21,7 @@ public class ResourcePackDefinition {
     public final ResourceMapper Mapper = new ResourceMapper();
     public final VirtualResources Virtual = new VirtualResources(this);
 
-    public void Clear() {
+    public synchronized void Clear() {
         Mapper.Clear();
         Virtual.Clear();
     }
@@ -32,7 +33,9 @@ public class ResourcePackDefinition {
     }
 
     public String GetTranslatedText(ResourcePackDefinition ResourcePackDefinition, String Text) {
-        if (Text == null) return JavaUnbound.UNKNOWN;
+        if (Text == null) {
+            return JavaUnbound.UNKNOWN;
+        }
 
         String TranslatedText = LanguageLoader.FindText(ResourcePackDefinition.LanguageResource, Text);
 

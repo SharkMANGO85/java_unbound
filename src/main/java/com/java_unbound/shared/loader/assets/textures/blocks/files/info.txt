@@ -1,0 +1,20 @@
+read
+
+
+blocks.json
+textures/flipbook_textures.json
+textures/terrain_texture.json
+textures/item_texture.json
+
+
+after that get fallback files:
+
+blocks.json
+textures/flipbook_textures.json
+textures/terrain_texture.json
+textures/item_texture.json
+
+resolve each blocks, step by step, each own
+
+
+question: are all the identifier the same?

@@ -115,6 +115,7 @@ public class FolderResources implements PackResources {
         if (Type != PackType.CLIENT_RESOURCES) {return;}
 
         if (Namespace.equals("minecraft")) {
+
             for (Map.Entry<String, byte[]> Entry : Definition.Virtual.GetResources().entrySet()) {
                 String ResourcePath = Entry.getKey();
 
@@ -129,7 +130,6 @@ public class FolderResources implements PackResources {
                 }
 
                 byte[] Data = Entry.getValue();
-
                 Output.accept(ResourceIdentifier, () -> new ByteArrayInputStream(Data));
             }
         }
@@ -162,21 +162,15 @@ public class FolderResources implements PackResources {
         for (Map.Entry<String, String> Mapping : Definition.Mapper.GetMappings().entrySet()) {
             String MinecraftPath = Mapping.getKey();
 
-            if (!MinecraftPath.startsWith(Prefix)) {
-                continue;
-            }
+            if (!MinecraftPath.startsWith(Prefix)) {continue;}
 
             Path File = ResolvePath(Root.resolve(Mapping.getValue()));
 
-            if (File == null || !Files.isRegularFile(File)) {
-                continue;
-            }
+            if (File == null || !Files.isRegularFile(File)) {continue;}
 
             Identifier ResourceIdentifier = Identifier.tryParse("minecraft:" + MinecraftPath);
 
-            if (ResourceIdentifier == null) {
-                continue;
-            }
+            if (ResourceIdentifier == null) {continue;}
 
             Output.accept(ResourceIdentifier, IoSupplier.create(File));
         }

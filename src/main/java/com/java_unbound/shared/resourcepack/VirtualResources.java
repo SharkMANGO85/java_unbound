@@ -1,3 +1,4 @@
+
 package com.java_unbound.shared.resourcepack;
 
 import com.java_unbound.JavaUnbound;
@@ -7,13 +8,12 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class VirtualResources {
     private final ResourcePackDefinition Definition;
-    private final Map<String, byte[]> Resources = new LinkedHashMap<>();
+    private final Map<String, byte[]> Resources = new ConcurrentHashMap<>();
 
     public VirtualResources(ResourcePackDefinition Definition) {
         this.Definition = Definition;
@@ -24,12 +24,12 @@ public final class VirtualResources {
         byte[] Bytes = Content.getBytes(StandardCharsets.UTF_8);
 
         Resources.put(Normalized, Bytes);
-
         WriteDebugFile(Normalized, Bytes);
     }
 
     public byte[] Get(String MinecraftPath) {
-        return Resources.get(Normalize(MinecraftPath));
+        byte[] Bytes = Resources.get(Normalize(MinecraftPath));
+        return Bytes == null ? null : Bytes.clone();
     }
 
     public boolean Has(String MinecraftPath) {
@@ -37,10 +37,14 @@ public final class VirtualResources {
     }
 
     public Map<String, byte[]> GetResources() {
-        return Collections.unmodifiableMap(Resources);
+        Map<String, byte[]> Snapshot = new java.util.HashMap<>();
+
+        Resources.forEach((Key, Value) -> Snapshot.put(Key, Value.clone()));
+
+        return Map.copyOf(Snapshot);
     }
 
-    public void Clear() {
+    public synchronized void Clear() {
         Resources.clear();
     }
 

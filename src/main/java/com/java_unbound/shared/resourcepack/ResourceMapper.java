@@ -1,11 +1,11 @@
+
 package com.java_unbound.shared.resourcepack;
 
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class ResourceMapper {
-    private final Map<String, String> Mappings = new HashMap<>();
+    private final Map<String, String> Mappings = new ConcurrentHashMap<>();
 
     public void SetIdentifier(String MinecraftPath, String ResourcePath) {
         Mappings.put(Normalize(MinecraftPath), Normalize(ResourcePath));
@@ -28,7 +28,7 @@ public final class ResourceMapper {
     }
 
     public Map<String, String> GetMappings() {
-        return Collections.unmodifiableMap(Mappings);
+        return Map.copyOf(Mappings);
     }
 
     private static String Normalize(String Path) {

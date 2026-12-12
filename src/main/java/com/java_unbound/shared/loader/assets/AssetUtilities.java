@@ -1,3 +1,4 @@
+
 package com.java_unbound.shared.loader.assets;
 
 import com.java_unbound.JavaUnbound;
@@ -6,6 +7,7 @@ import com.java_unbound.fallback.FallbackUtilities;
 import com.java_unbound.mods.yacl.ResourcePackSettingsUtilities;
 import com.java_unbound.shared.converters.TgaConverter;
 import com.java_unbound.shared.definitions.resourcepack.ResourcePackDefinition;
+import com.java_unbound.shared.loader.assets.textures.TextureLoader;
 import com.java_unbound.shared.loader.geomtries.GeometryLoader;
 import com.java_unbound.shared.loader.render_controllers.RenderControllerLoader;
 import com.java_unbound.shared.loader.resourcepacks.ResourcePackLoader;
@@ -31,22 +33,25 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class AssetUtilities {
-    public record TextureAssetRecord(boolean Bedrock, String AssetPath) {}
-
     private static final Map<String, Identifier> FallbackTextures = new ConcurrentHashMap<>();
     private static final Map<String, Identifier> ResolvedTextures = new ConcurrentHashMap<>();
     private static final Set<String> MissingTextures = ConcurrentHashMap.newKeySet();
 
+    public record TextureAssetRecord(boolean Bedrock, String AssetPath) {}
+
     public static void OnAssetsReloaded() {
         JavaUnbound.LOGGER.debug("[AssetUtilities] OnAssetsReloaded");
-        
+
         ClearTextureCache();
         JsonUtilities.ClearCache();
         ResourcePackOrder.Update();
         AssetLoader.UpdateAssets();
+
         GeometryLoader.LoadGeometries();
         RenderControllerLoader.LoadRenderControllers();
         AttachableResolver.LoadAttachables();
+
+        Minecraft.getInstance().execute(TextureLoader::LoadTextures);
     }
 
     public static Identifier GetTextureIdentifier(String JavaAssetPath, String BedrockAssetPath) {
@@ -70,23 +75,22 @@ public class AssetUtilities {
         TextureAssetRecord Record = ResolveTextureAsset(JavaAssetPath, BedrockAssetPath);
 
         if (Record == null) {
-            MissingTextures.add(CacheKey);
-            JavaUnbound.LOGGER.debug("[AssetUtilities] No texture found for {}", CacheKey);
-            return null;
+            Identifier Fallback = GetFallbackTexture(BedrockAssetPath);
+
+            if (Fallback == null) {
+                MissingTextures.add(CacheKey);
+                JavaUnbound.LOGGER.debug("[AssetUtilities] No texture found for {}", CacheKey);
+                return null;
+            }
+
+            ResolvedTextures.put(CacheKey, Fallback);
+            return Fallback;
         }
 
-        Identifier Result;
-
-        if (Record.Bedrock()) {
-            Result = RegisterFileTexture(Path.of(Record.AssetPath()));
-        } else {
-            Result = Identifier.parse(Record.AssetPath());
-        }
+        Identifier Result = Record.Bedrock() ? RegisterFileTexture(Path.of(Record.AssetPath())) : Identifier.parse(Record.AssetPath());
 
         if (Result == null) {
             JavaUnbound.LOGGER.error("[AssetUtilities] Failed to register texture for {} ({})", CacheKey, Record);
-        } else if (IsFallback(Result)) {
-            JavaUnbound.LOGGER.debug("[AssetUtilities] Using fallback texture {} for {}", Result, CacheKey);
         } else {
             JavaUnbound.LOGGER.debug("[AssetUtilities] Resolved {} -> {}", CacheKey, Result);
             ResolvedTextures.put(CacheKey, Result);
@@ -109,6 +113,7 @@ public class AssetUtilities {
 
     public static void ClearTextureCache() {
         JavaUnbound.LOGGER.debug("[AssetUtilities] Clearing texture cache: {} resolved, {} missing, {} fallback", ResolvedTextures.size(), MissingTextures.size(), FallbackTextures.size());
+
         ReleaseFallbackTextures();
         ResolvedTextures.clear();
         MissingTextures.clear();
@@ -127,14 +132,19 @@ public class AssetUtilities {
 
         for (ResourcePackOrder.PackEntry PackEntry : Packs) {
             if (!PackEntry.IsBedrock()) {
-                continue
-                        ;}
+                continue;
+            }
 
             Path AssetPath = ResolveBedrockAsset(PackEntry.Id(), BedrockAssetPath);
 
             if (AssetPath == null) {
                 continue;
             }
+
+            int LastSlash = MinecraftPath.lastIndexOf('/');
+            int LastDot = MinecraftPath.lastIndexOf('.');
+
+            String TextureName = LastSlash >= 0 && LastDot > LastSlash ? MinecraftPath.substring(LastSlash + 1, LastDot) : MinecraftPath;
 
             PackFolders.SetIdentifier(PackEntry.Definition(), MinecraftPath, AssetPath.toString());
             JavaUnbound.LOGGER.debug("[AssetUtilities] Mapped {} -> {} from pack {} (definition {})", MinecraftPath, AssetPath, PackEntry.Id(), System.identityHashCode(PackEntry.Definition()));
@@ -155,26 +165,24 @@ public class AssetUtilities {
                         return new TextureAssetRecord(true, AssetPath.toString());
                     }
                 }
-            } else {
-                if (JavaAssetPath != null) {
-                    Identifier AssetIdentifier = Identifier.withDefaultNamespace(JavaAssetPath);
+            } else if (JavaAssetPath != null) {
+                Identifier AssetIdentifier = Identifier.withDefaultNamespace(JavaAssetPath);
 
-                    if (Minecraft.getInstance().getResourceManager().getResource(AssetIdentifier).isPresent()) {
-                        return new TextureAssetRecord(false, AssetIdentifier.toString());
-                    }
+                if (Minecraft.getInstance().getResourceManager().getResource(AssetIdentifier).isPresent()) {
+                    return new TextureAssetRecord(false, AssetIdentifier.toString());
                 }
             }
         }
 
-        if (BedrockAssetPath != null) {
-            Identifier Fallback = RegisterFallbackTexture(BedrockAssetPath);
+        return null;
+    }
 
-            if (Fallback != null) {
-                return new TextureAssetRecord(false, Fallback.toString());
-            }
+    public static Identifier GetFallbackTexture(String BedrockAssetPath) {
+        if (BedrockAssetPath == null || !GraphicsReady()) {
+            return null;
         }
 
-        return null;
+        return RegisterFallbackTexture(BedrockAssetPath);
     }
 
     public static Path GetSubpackFolder(ResourcePackDefinition Definition, String FolderPath) {
@@ -244,9 +252,7 @@ public class AssetUtilities {
             Identifier Id = Identifier.fromNamespaceAndPath(JavaUnbound.MOD_ID, "fallback/" + SanitizePath(Key));
 
             RegisterImage(Id, Image);
-
             FallbackTextures.put(Key, Id);
-
             return Id;
         } catch (Exception Exception) {
             JavaUnbound.LOGGER.error("[AssetUtilities] Failed to register fallback texture: " + Key, Exception);
@@ -277,9 +283,7 @@ public class AssetUtilities {
             Identifier Id = Identifier.fromNamespaceAndPath(JavaUnbound.MOD_ID, "pack/" + Integer.toHexString(Key.hashCode()) + "_" + SanitizePath(File.getFileName().toString()));
 
             RegisterImage(Id, Image);
-
             FallbackTextures.put(Key, Id);
-
             return Id;
         } catch (Exception Exception) {
             JavaUnbound.LOGGER.error("[AssetUtilities] Failed to register pack texture: " + File, Exception);
@@ -300,13 +304,20 @@ public class AssetUtilities {
     public static String GetTexturePath(String JavaAssetPath, String BedrockAssetPath) {
         TextureAssetRecord Record = ResolveTextureAsset(JavaAssetPath, BedrockAssetPath);
 
-        if (Record == null || !Record.Bedrock()) {return null;}
+        if (Record == null || !Record.Bedrock()) {
+            return null;
+        }
 
         return Path.of(Record.AssetPath()).toAbsolutePath().toString();
     }
 
     private static void ReleaseFallbackTextures() {
         if (FallbackTextures.isEmpty()) {
+            return;
+        }
+
+        if (!GraphicsReady()) {
+            JavaUnbound.LOGGER.warn("[AssetUtilities] Cannot release textures before graphics initialization");
             return;
         }
 
